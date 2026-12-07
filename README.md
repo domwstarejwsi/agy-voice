@@ -16,6 +16,7 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
   * `AUTO`: Auto-sends recognized speech after 4 s of silence (preserving transcript across Android Chrome recognition restarts).
   * `NASŁUCH`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
 * **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
+* **Model Switcher**: Compact model pill in the status bar opens a full-screen picker backed by `GET /api/models` (cached 1 h from `agy models` with background startup warmup) and persists the chosen model in `localStorage`.
 * **Automatic Frontend Reload**: Server exposes a live `frontend_version` token (`index.html` mtime + size) in `/api/health` and SSE `done` events. When a new UI version is deployed, the PWA shows an `ODŚWIEŻ` banner and automatically reloads once idle (never interrupting active listening, streaming, or TTS playback).
 * **Web/Mobile Remote Control Sync Guard**: Detects conversations currently held open in RAM by `antigravity-cli-daemon.service` (`agy remote-control serve`), prevents conflicting concurrent SQLite writes (`HTTP 409 DAEMON_CONFLICT`), and provides a safe one-tap `SYNC` action (`POST /api/sync-daemon`) when idle.
 
@@ -65,7 +66,8 @@ sudo systemctl enable --now agy-voice.service
 | Method & Path | Purpose |
 | :--- | :--- |
 | `GET /` | Car-Mode PWA (`static/index.html`) |
-| `GET /api/health` | Service health, active run flag, and `antigravity-cli-daemon` status |
+| `GET /api/health` | Service health, active run flag, `frontend_version`, and `antigravity-cli-daemon` status |
+| `GET /api/models` | Cached list of available `agy models` (`?refresh=1` to force refresh) |
 | `GET /api/conversations` | 25 most recent conversations with `daemon_open` status |
 | `GET /api/conversations/<id>/history` | Last 20 user/assistant turns from `transcript.jsonl` |
 | `POST /api/chat` | Streams SSE (`status`, `init`, `delta`, `done`, `cancelled`, `error`); returns `409` on daemon conflict |

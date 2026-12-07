@@ -15,7 +15,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 _HOME = Path.home()
 HOST = os.environ.get("AGY_VOICE_HOST", "0.0.0.0")
@@ -50,7 +50,49 @@ _CONV_LINE_RE = re.compile(
 
 _USER_REQ_RE = re.compile(r"<USER_REQUEST>\s*(.*?)\s*</USER_REQUEST>", re.DOTALL)
 _DB_FD_RE = re.compile(r"/conversations/([0-9a-f-]{36})\.db$")
+_ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+_MODEL_LINE_RE = re.compile(r"^([a-z0-9][a-z0-9._-]+)\s{2,}(.+)$")
 _sync_lock = threading.Lock()
+_models_lock = threading.Lock()
+_models_cache: list[dict[str, str]] = []
+_models_cache_ts: float = 0.0
+MODELS_CACHE_TTL_SEC = 3600.0
+
+
+def list_models(force_refresh: bool = False) -> tuple[list[dict[str, str]], bool]:
+    """Return available `agy models` entries with a 1-hour in-memory cache."""
+    global _models_cache, _models_cache_ts
+    now = time.time()
+    with _models_lock:
+        if not force_refresh and _models_cache and (now - _models_cache_ts) < MODELS_CACHE_TTL_SEC:
+            return list(_models_cache), True
+
+    parsed: list[dict[str, str]] = []
+    try:
+        res = subprocess.run(
+            [AGY_BIN, "models"],
+            cwd=WORKDIR,
+            capture_output=True,
+            text=True,
+            timeout=25,
+            check=False,
+        )
+        for raw_line in res.stdout.splitlines():
+            seg = _ANSI_RE.sub("", raw_line.split("\r")[-1]).strip()
+            m = _MODEL_LINE_RE.match(seg)
+            if m:
+                parsed.append({"id": m.group(1).strip(), "label": m.group(2).strip()})
+    except Exception:
+        pass
+
+    with _models_lock:
+        if parsed:
+            _models_cache = parsed
+            _models_cache_ts = time.time()
+            return list(_models_cache), False
+        if _models_cache:
+            return list(_models_cache), True
+    return [], False
 
 
 def _daemon_env() -> dict[str, str]:
@@ -446,6 +488,13 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
 
+        if path == "/api/models":
+            qs = parse_qs(parsed.query)
+            refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
+            models, cached = list_models(force_refresh=refresh)
+            self._send_json({"models": models, "cached": cached})
+            return
+
         if path == "/api/conversations":
             dstate = get_daemon_state()
             open_set = set(dstate["open_conversations"])
@@ -667,6 +716,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    threading.Thread(target=list_models, daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True
     print(f"Antigravity Voice PWA listening on http://{HOST}:{PORT} (cwd={WORKDIR})", flush=True)

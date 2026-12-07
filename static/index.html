@@ -277,11 +277,48 @@
       50% { opacity: 0.35; transform: scale(0.82); }
     }
 
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .wake-badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--md-sys-color-outline);
       letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .model-chip {
+      min-height: 30px;
+      max-width: 175px;
+      padding: 4px 10px;
+      border-radius: var(--md-shape-full);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .model-chip .ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .model-chip:active {
+      background: var(--md-sys-color-surface-container-highest);
     }
 
     .sync-banner {
@@ -861,7 +898,13 @@
           <span id="statusDot" class="status-dot"></span>
           <span id="statusText">GOTOWY</span>
         </div>
-        <span id="wakeBadge" class="wake-badge"></span>
+        <div class="status-right">
+          <span id="wakeBadge" class="wake-badge"></span>
+          <button id="modelBtn" class="model-chip" type="button" title="Zmień model">
+            <span id="modelLabel">Domyślny</span>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z"/></svg>
+          </button>
+        </div>
       </div>
       <div id="syncBanner" class="sync-banner">
         <div class="sync-banner-text">
@@ -910,6 +953,17 @@
     <div id="convList" class="conv-list"></div>
   </div>
 
+  <!-- MODEL PICKER MODAL -->
+  <div id="modelModal" class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Wybierz model</div>
+      <button id="closeModel" class="close-btn" type="button" aria-label="Zamknij">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+      </button>
+    </div>
+    <div id="modelList" class="conv-list"></div>
+  </div>
+
   <!-- TEXT INPUT MODAL -->
   <div id="textModal" class="modal">
     <div class="modal-head">
@@ -945,6 +999,8 @@
         mode: 'idle', // idle | listening | working | speaking
         convId: localStorage.getItem('agy_conv_id') || '',
         convTitle: savedTitle || 'Nowa rozmowa',
+        modelId: localStorage.getItem('agy_model_id') || '',
+        modelLabel: localStorage.getItem('agy_model_label') || 'Domyślny',
         daemonOpen: false,
         syncing: false,
         frontendVersion: initialMetaVer && initialMetaVer !== '__AGY_FRONTEND_VERSION__' ? initialMetaVer : '',
@@ -981,6 +1037,8 @@
         statusDot: document.getElementById('statusDot'),
         statusText: document.getElementById('statusText'),
         wakeBadge: document.getElementById('wakeBadge'),
+        modelBtn: document.getElementById('modelBtn'),
+        modelLabel: document.getElementById('modelLabel'),
         syncBanner: document.getElementById('syncBanner'),
         syncBannerBtn: document.getElementById('syncBannerBtn'),
         updateBanner: document.getElementById('updateBanner'),
@@ -996,6 +1054,9 @@
         convModal: document.getElementById('convModal'),
         convList: document.getElementById('convList'),
         closeConv: document.getElementById('closeConv'),
+        modelModal: document.getElementById('modelModal'),
+        modelList: document.getElementById('modelList'),
+        closeModel: document.getElementById('closeModel'),
         textModal: document.getElementById('textModal'),
         textInput: document.getElementById('textInput'),
         closeText: document.getElementById('closeText'),
@@ -1057,7 +1118,7 @@
       function maybeAutoReload() {
         if (!state.updateAvailable || state.reloadTimer) return;
         if (state.mode !== 'idle' || state.syncing || state.autoListenTimer) return;
-        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
         state.reloadTimer = setTimeout(() => {
           state.reloadTimer = null;
           if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer) {
@@ -1137,12 +1198,25 @@
         }
       }
 
+      function compactModelLabel(label) {
+        if (!label) return 'Domyślny';
+        return label
+          .replace(/^Gemini\s+4\s+/i, '')
+          .replace(/^Claude\s+/i, '')
+          .replace(/\s*\(Medium\)/i, ' Med')
+          .replace(/\s*\(High\)/i, ' High')
+          .replace(/\s*\(Low\)/i, ' Low')
+          .replace(/\s*\(XHigh\)/i, ' XHigh')
+          .trim();
+      }
+
       function syncToggles() {
         el.toggleTts.classList.toggle('on', state.tts);
         el.toggleShort.classList.toggle('on', state.shortMode);
         el.toggleAuto.classList.toggle('on', state.autoSend);
         el.toggleAutoListen.classList.toggle('on', state.autoListen);
         el.convTitle.textContent = state.convTitle;
+        el.modelLabel.textContent = compactModelLabel(state.modelLabel);
       }
 
       function setMode(mode, statusOverride) {
@@ -1435,7 +1509,7 @@
 
       function triggerAutoListen() {
         if (!state.autoListen || state.mode !== 'idle') return;
-        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
 
         clearAutoListenTimer();
         if (state.reloadTimer) {
@@ -1452,7 +1526,7 @@
           state.autoListenTimer = setTimeout(() => {
             state.autoListenTimer = null;
             if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
-            if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+            if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
             startListening({ fromAuto: true, skipBeep: true });
           }, 450);
         };
@@ -1710,6 +1784,7 @@
               prompt,
               conversation_id: state.convId || null,
               voice_short: state.shortMode,
+              model: state.modelId || null,
             }),
             signal: state.abortCtrl.signal,
           });
@@ -1845,6 +1920,58 @@
         }
       }
 
+      const FALLBACK_MODELS = [
+        { id: 'gemini-4-neon-low', label: 'Gemini 4 Neon (Low)' },
+        { id: 'gemini-4-neon-medium', label: 'Gemini 4 Neon (Medium)' },
+        { id: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)' },
+        { id: 'gemini-4-carbon-medium', label: 'Gemini 4 Carbon (Medium)' },
+        { id: 'claude-sonnet-5-5-medium', label: 'Claude Sonnet 5.5 (Medium)' },
+        { id: 'claude-opus-5-5-medium', label: 'Claude Opus 5.5 (Medium)' },
+      ];
+
+      async function openModels(forceRefresh = false) {
+        el.modelList.innerHTML = '<div style="font-size:18px;padding:12px;color:var(--md-sys-color-on-surface-variant);">Ładuję modele...</div>';
+        el.modelModal.classList.add('open');
+
+        let models = FALLBACK_MODELS;
+        try {
+          const resp = await fetch('/api/models' + (forceRefresh ? '?refresh=1' : ''));
+          if (resp.ok) {
+            const data = await resp.json();
+            if (Array.isArray(data.models) && data.models.length) {
+              models = data.models;
+            }
+          }
+        } catch {}
+
+        el.modelList.innerHTML = '';
+
+        const refreshBtn = document.createElement('button');
+        refreshBtn.className = 'conv-item sync-action';
+        refreshBtn.innerHTML = ICONS.sync + '<span>ODŚWIEŻ LISTĘ MODELI</span>';
+        refreshBtn.onclick = () => openModels(true);
+        el.modelList.appendChild(refreshBtn);
+
+        const allOptions = [{ id: '', label: 'Domyślny (ustawienie CLI)' }, ...models];
+        for (const m of allOptions) {
+          const btn = document.createElement('button');
+          btn.className = 'conv-item' + (m.id === state.modelId ? ' active' : '');
+          btn.innerHTML = `<div class="conv-item-title"></div><div class="conv-item-meta"></div>`;
+          btn.querySelector('.conv-item-title').textContent = m.label;
+          btn.querySelector('.conv-item-meta').textContent = m.id || 'bez flagi --model';
+          btn.onclick = () => {
+            state.modelId = m.id;
+            state.modelLabel = m.id ? m.label : 'Domyślny';
+            localStorage.setItem('agy_model_id', state.modelId);
+            localStorage.setItem('agy_model_label', state.modelLabel);
+            syncToggles();
+            el.modelModal.classList.remove('open');
+            maybeAutoReload();
+          };
+          el.modelList.appendChild(btn);
+        }
+      }
+
       function startNewConversation() {
         if (state.mode === 'listening') stopListening(false);
         if (state.mode === 'working') cancelRun();
@@ -1972,6 +2099,14 @@
         openConversations();
       });
       el.newConvBtn.addEventListener('click', startNewConversation);
+      el.modelBtn.addEventListener('click', () => {
+        stopSpeaking();
+        openModels(false);
+      });
+      el.closeModel.addEventListener('click', () => {
+        el.modelModal.classList.remove('open');
+        maybeAutoReload();
+      });
       el.closeConv.addEventListener('click', () => {
         el.convModal.classList.remove('open');
         maybeAutoReload();
