@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="agy-version" content="__AGY_FRONTEND_VERSION__" />
   <meta name="theme-color" content="#111318" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
@@ -290,6 +291,39 @@
     .sync-pill-btn:disabled {
       opacity: 0.55;
       cursor: wait;
+    }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .update-banner.show {
+      display: flex;
+    }
+
+    .update-pill-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--md-shape-full);
+      border: none;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .messages {
@@ -793,6 +827,13 @@
         </div>
         <button id="syncBannerBtn" class="sync-pill-btn" type="button">SYNC</button>
       </div>
+      <div id="updateBanner" class="update-banner">
+        <div class="sync-banner-text">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8Zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3Z"/></svg>
+          <span>Dostępna nowa wersja aplikacji</span>
+        </div>
+        <button id="updateReloadBtn" class="update-pill-btn" type="button">ODŚWIEŻ</button>
+      </div>
       <div id="messages" class="messages">
         <div class="msg assistant">Dotknij przycisk MÓW i mów. Odpowiedź zostanie przeczytana na głos.</div>
       </div>
@@ -856,12 +897,16 @@
       };
 
       const savedTitle = (localStorage.getItem('agy_conv_title') || 'Nowa rozmowa').replace(/^➕\s*/, '');
+      const initialMetaVer = (document.querySelector('meta[name="agy-version"]')?.content || '').trim();
       const state = {
         mode: 'idle', // idle | listening | working | speaking
         convId: localStorage.getItem('agy_conv_id') || '',
         convTitle: savedTitle || 'Nowa rozmowa',
         daemonOpen: false,
         syncing: false,
+        frontendVersion: initialMetaVer && initialMetaVer !== '__AGY_FRONTEND_VERSION__' ? initialMetaVer : '',
+        updateAvailable: false,
+        reloadTimer: null,
         tts: localStorage.getItem('agy_tts') !== '0',
         shortMode: localStorage.getItem('agy_short') !== '0',
         autoSend: localStorage.getItem('agy_auto') !== '0',
@@ -892,6 +937,8 @@
         wakeBadge: document.getElementById('wakeBadge'),
         syncBanner: document.getElementById('syncBanner'),
         syncBannerBtn: document.getElementById('syncBannerBtn'),
+        updateBanner: document.getElementById('updateBanner'),
+        updateReloadBtn: document.getElementById('updateReloadBtn'),
         messages: document.getElementById('messages'),
         liveHeard: document.getElementById('liveHeard'),
         mainBtn: document.getElementById('mainBtn'),
@@ -946,8 +993,55 @@
       }
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') requestWakeLock();
+        if (document.visibilityState === 'visible') {
+          requestWakeLock();
+          pollFrontendVersion();
+        }
       });
+
+      function reloadFrontend() {
+        if (state.reloadTimer) {
+          clearTimeout(state.reloadTimer);
+          state.reloadTimer = null;
+        }
+        el.statusText.textContent = 'AKTUALIZUJĘ INTERFEJS...';
+        window.location.reload();
+      }
+
+      function maybeAutoReload() {
+        if (!state.updateAvailable || state.reloadTimer) return;
+        if (state.mode !== 'idle' || state.syncing || state.autoListenTimer) return;
+        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+        state.reloadTimer = setTimeout(() => {
+          state.reloadTimer = null;
+          if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer) {
+            reloadFrontend();
+          }
+        }, 1200);
+      }
+
+      function checkFrontendVersion(serverVer) {
+        if (!serverVer) return;
+        if (!state.frontendVersion) {
+          state.frontendVersion = serverVer;
+          return;
+        }
+        if (serverVer !== state.frontendVersion) {
+          state.updateAvailable = true;
+          el.updateBanner.classList.add('show');
+          maybeAutoReload();
+        }
+      }
+
+      async function pollFrontendVersion() {
+        if (document.visibilityState !== 'visible') return;
+        try {
+          const resp = await fetch('/api/health', { cache: 'no-store' });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          checkFrontendVersion(data.frontend_version);
+        } catch {}
+      }
 
       function loadVoices() {
         if (!('speechSynthesis' in window)) return;
@@ -1018,6 +1112,7 @@
           el.leftBtn.innerHTML = ICONS.replay + '<span>POWTÓRZ</span>';
           el.leftBtn.classList.remove('danger');
           el.liveHeard.classList.remove('show');
+          maybeAutoReload();
         } else if (mode === 'listening') {
           el.statusText.textContent = statusOverride || 'SŁUCHAM...';
           el.mainIcon.innerHTML = ICONS.send;
@@ -1550,6 +1645,7 @@
                     state.convId = data.conversation_id;
                     localStorage.setItem('agy_conv_id', state.convId);
                   }
+                  checkFrontendVersion(data.frontend_version);
                   const finalText = data.response || replyText || '(pusta odpowiedź)';
                   setMsgContent(replyDiv, 'assistant', finalText);
                   el.messages.scrollTop = el.messages.scrollHeight;
@@ -1656,12 +1752,18 @@
           }
         };
 
+        const reloadBtn = document.createElement('button');
+        reloadBtn.className = 'conv-item sync-action';
+        reloadBtn.innerHTML = ICONS.sync + '<span>ODŚWIEŻ INTERFEJS</span>';
+        reloadBtn.onclick = () => reloadFrontend();
+
         try {
           const resp = await fetch('/api/conversations');
           const data = await resp.json();
           el.convList.innerHTML = '';
           el.convList.appendChild(newBtn);
           el.convList.appendChild(syncBtn);
+          el.convList.appendChild(reloadBtn);
 
           for (const c of data.conversations || []) {
             if (!c.id) continue;
@@ -1743,8 +1845,12 @@
         stopSpeaking();
         openConversations();
       });
-      el.closeConv.addEventListener('click', () => el.convModal.classList.remove('open'));
+      el.closeConv.addEventListener('click', () => {
+        el.convModal.classList.remove('open');
+        maybeAutoReload();
+      });
       el.syncBannerBtn.addEventListener('click', () => syncDaemon(el.syncBannerBtn));
+      el.updateReloadBtn.addEventListener('click', reloadFrontend);
 
       el.toggleTts.addEventListener('click', () => {
         state.tts = !state.tts;
@@ -1782,6 +1888,10 @@
       syncToggles();
       setMode('idle');
       if (state.convId) loadHistory(state.convId);
+      setTimeout(pollFrontendVersion, 2000);
+      setInterval(() => {
+        if (state.mode === 'idle') pollFrontendVersion();
+      }, 30000);
     })();
   </script>
 </body>

@@ -16,6 +16,7 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
   * `AUTO`: Auto-sends recognized speech after 2.3 s of silence.
   * `NASŁUCH`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay and audio cues).
 * **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
+* **Automatic Frontend Reload**: Server exposes a live `frontend_version` token (`index.html` mtime + size) in `/api/health` and SSE `done` events. When a new UI version is deployed, the PWA shows an `ODŚWIEŻ` banner and automatically reloads once idle (never interrupting active listening, streaming, or TTS playback).
 * **Web/Mobile Remote Control Sync Guard**: Detects conversations currently held open in RAM by `antigravity-cli-daemon.service` (`agy remote-control serve`), prevents conflicting concurrent SQLite writes (`HTTP 409 DAEMON_CONFLICT`), and provides a safe one-tap `SYNC` action (`POST /api/sync-daemon`) when idle.
 
 ## Requirements

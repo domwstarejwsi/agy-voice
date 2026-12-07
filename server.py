@@ -318,6 +318,15 @@ def cancel_active_run() -> bool:
     return True
 
 
+def get_frontend_version() -> str:
+    """Return a fast disk-backed version token for static/index.html."""
+    try:
+        st = (STATIC_DIR / "index.html").stat()
+        return f"{st.st_mtime_ns}-{st.st_size}"
+    except OSError:
+        return "0"
+
+
 def _step_label(step_type: str) -> str:
     labels = {
         "user_input": "Wysyłanie...",
@@ -361,6 +370,22 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_index(self) -> None:
+        target = (STATIC_DIR / "index.html").resolve()
+        if not target.is_file():
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        ver = get_frontend_version()
+        html = target.read_text(encoding="utf-8").replace("__AGY_FRONTEND_VERSION__", ver)
+        body = html.encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frontend-Version", ver)
+        self.end_headers()
+        self.wfile.write(body)
+
     def _send_static(self, rel_path: str, content_type: str, cache: str = "no-cache") -> None:
         target = (STATIC_DIR / rel_path).resolve()
         if not str(target).startswith(str(STATIC_DIR.resolve())) or not target.is_file():
@@ -384,7 +409,7 @@ class Handler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == "/" or path == "/index.html":
-            self._send_static("index.html", "text/html; charset=utf-8")
+            self._send_index()
             return
         if path == "/manifest.json":
             self._send_static("manifest.json", "application/manifest+json; charset=utf-8")
@@ -415,6 +440,7 @@ class Handler(BaseHTTPRequestHandler):
                     "cwd": WORKDIR,
                     "active_run": running,
                     "active_conversation_id": cid,
+                    "frontend_version": get_frontend_version(),
                     "daemon": get_daemon_state(),
                 }
             )
@@ -604,6 +630,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "response": final_text,
                                 "spoken": clean_for_speech(final_text),
                                 "duration": res.get("duration_seconds", 0),
+                                "frontend_version": get_frontend_version(),
                             },
                         )
 
@@ -620,6 +647,7 @@ class Handler(BaseHTTPRequestHandler):
                             "response": full_response.strip(),
                             "spoken": clean_for_speech(full_response),
                             "duration": 0,
+                            "frontend_version": get_frontend_version(),
                         },
                     )
                 else:
