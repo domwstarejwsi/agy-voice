@@ -916,6 +916,7 @@
         heardInterim: '',
         recognition: null,
         silenceTimer: null,
+        noSpeechTimer: null,
         autoListenTimer: null,
         speechGen: 0,
         currentUtterance: null,
@@ -1441,8 +1442,18 @@
         }
       }
 
+      function clearNoSpeechTimer() {
+        if (state.noSpeechTimer) {
+          clearTimeout(state.noSpeechTimer);
+          state.noSpeechTimer = null;
+        }
+      }
+
+      const AUTO_LISTEN_NO_SPEECH_MS = 10000;
+
       function stopListening(shouldSend) {
         clearSilenceTimer();
+        clearNoSpeechTimer();
         const rec = state.recognition;
         state.recognition = null;
         if (rec) {
@@ -1489,6 +1500,20 @@
         rec.interimResults = true;
         state.recognition = rec;
 
+        if (fromAuto) {
+          clearNoSpeechTimer();
+          state.noSpeechTimer = setTimeout(() => {
+            state.noSpeechTimer = null;
+            if (state.mode === 'listening') {
+              const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+              if (!combined) {
+                playListenEndChime();
+                stopListening(false);
+              }
+            }
+          }, AUTO_LISTEN_NO_SPEECH_MS);
+        }
+
         const armSilence = () => {
           clearSilenceTimer();
           if (!state.autoSend) return;
@@ -1512,7 +1537,10 @@
           state.heardInterim = interimStr.trim();
           const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
           el.liveHeard.textContent = combined || 'Słucham...';
-          if (combined) armSilence();
+          if (combined) {
+            clearNoSpeechTimer();
+            armSilence();
+          }
         };
 
         rec.onerror = (ev) => {
