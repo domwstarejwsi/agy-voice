@@ -105,6 +105,32 @@ def _daemon_env() -> dict[str, str]:
     return env
 
 
+def _is_shell_executing(shell_pid: int) -> bool:
+    """Return True if a shell process is executing a -c command or has active child processes."""
+    try:
+        raw = Path(f"/proc/{shell_pid}/cmdline").read_bytes()
+        argv = [part for part in raw.split(b"\x00") if part]
+        for arg in argv[1:]:
+            if arg == b"--":
+                break
+            if arg.startswith(b"-") and not arg.startswith(b"--") and b"c" in arg[1:]:
+                return True
+    except OSError:
+        return False
+
+    try:
+        sub_res = subprocess.run(
+            ["ps", "--ppid", str(shell_pid), "-o", "pid="],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+        return bool(sub_res.stdout.strip())
+    except Exception:
+        return False
+
+
 def get_daemon_state() -> dict[str, Any]:
     """Inspect antigravity-cli-daemon.service for loaded conversation DBs and live activity."""
     active = False
@@ -164,14 +190,19 @@ def get_daemon_state() -> dict[str, Any]:
         if not busy:
             try:
                 children_res = subprocess.run(
-                    ["ps", "--ppid", str(pid), "-o", "comm="],
+                    ["ps", "--ppid", str(pid), "-o", "pid=,comm="],
                     capture_output=True,
                     text=True,
                     timeout=3,
                     check=False,
                 )
-                for comm in (c.strip() for c in children_res.stdout.splitlines() if c.strip()):
-                    if comm in ("bash", "sh", "zsh", "dash"):
+                for line in children_res.stdout.splitlines():
+                    parts = line.split(None, 1)
+                    if len(parts) != 2 or not parts[0].isdigit():
+                        continue
+                    cpid = int(parts[0])
+                    comm = parts[1].strip()
+                    if comm in ("bash", "sh", "zsh", "dash") and _is_shell_executing(cpid):
                         busy = True
                         busy_reason = f"Aktywne polecenie powłoki ({comm})"
                         break
