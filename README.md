@@ -1,0 +1,72 @@
+# Antigravity Voice PWA (`agy-voice`)
+
+A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Chrome in car mode, built on top of the local Google Antigravity CLI (`agy`).
+
+## Features
+
+* **Google Material 3 Dark UI**: High-contrast tonal dark surfaces designed for low glare during night driving, pill-shaped filter chips, and inline SVG Material icons (zero external CDN dependencies).
+* **One-Tap Driving Controls**: Giant primary action button (~29% viewport height) that switches M3 tonal container by state:
+  * Blue (`MÓW`) — idle / start listening
+  * Red (`WYŚLIJ`) — listening / send immediately
+  * Amber (`STOP`) — agent working / cancel run
+  * Emerald (`PRZERWIJ I MÓW`) — speaking reply / interrupt and talk
+* **Car-Mode Toggles** (persisted in `localStorage`):
+  * `GŁOS`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
+  * `KRÓTKO`: Prepends a concise Polish voice-mode prompt instruction.
+  * `AUTO`: Auto-sends recognized speech after 2.3 s of silence.
+  * `NASŁUCH`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay and audio cues).
+* **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
+* **Web/Mobile Remote Control Sync Guard**: Detects conversations currently held open in RAM by `antigravity-cli-daemon.service` (`agy remote-control serve`), prevents conflicting concurrent SQLite writes (`HTTP 409 DAEMON_CONFLICT`), and provides a safe one-tap `SYNC` action (`POST /api/sync-daemon`) when idle.
+
+## Requirements
+
+* Linux host running Python 3.11+ (stdlib only — no third-party Python packages required).
+* Authenticated [Antigravity CLI (`agy`)](https://antigravity.google/) installed on the host.
+* HTTPS reverse proxy or tunnel (e.g. Cloudflare Tunnel + Cloudflare Access) for Android Chrome `SpeechRecognition` and `Wake Lock` permissions.
+
+## Quick Start
+
+```bash
+git clone https://github.com/domwstarejwsi/agy-voice.git /opt/agy-voice
+cd /path/to/your/workspace
+python3 /opt/agy-voice/server.py
+```
+
+Open `http://<host>:8787` locally or expose it over HTTPS (recommended: Cloudflare Tunnel + Cloudflare Access with Google sign-in).
+
+### Configuration (Environment Variables)
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `AGY_VOICE_HOST` | `0.0.0.0` | Listen address |
+| `AGY_VOICE_PORT` | `8787` | Listen port |
+| `AGY_VOICE_WORKDIR` | Current working directory | Workspace directory passed to `agy` |
+| `AGY_BIN` | `agy` from `PATH` or `~/.local/bin/agy` | Path to `agy` binary |
+| `AGY_BRAIN_DIR` | `~/.gemini/antigravity-cli/brain` | Antigravity transcript/brain directory |
+| `AGY_CONVERSATIONS_DIR` | `~/.gemini/antigravity-cli/conversations` | Antigravity SQLite conversation store |
+| `AGY_DAEMON_UNIT` | `antigravity-cli-daemon.service` | User systemd unit for Remote Control daemon sync guard |
+| `AGY_DAEMON_BUSY_WINDOW_SEC` | `20` | Activity window (seconds) to block daemon restarts during active turns |
+| `AGY_VOICE_TOKEN` | *(empty)* | Optional bearer token (`Authorization: Bearer <token>` or `X-Agy-Token`); omit when behind Cloudflare Access |
+
+### Running as a systemd Service
+
+Copy and adapt [deploy/agy-voice.service.example](deploy/agy-voice.service.example):
+
+```bash
+sudo cp /opt/agy-voice/deploy/agy-voice.service.example /etc/systemd/system/agy-voice.service
+# Edit WorkingDirectory and AGY_VOICE_WORKDIR
+sudo systemctl daemon-reload
+sudo systemctl enable --now agy-voice.service
+```
+
+## HTTP API
+
+| Method & Path | Purpose |
+| :--- | :--- |
+| `GET /` | Car-Mode PWA (`static/index.html`) |
+| `GET /api/health` | Service health, active run flag, and `antigravity-cli-daemon` status |
+| `GET /api/conversations` | 25 most recent conversations with `daemon_open` status |
+| `GET /api/conversations/<id>/history` | Last 20 user/assistant turns from `transcript.jsonl` |
+| `POST /api/chat` | Streams SSE (`status`, `init`, `delta`, `done`, `cancelled`, `error`); returns `409` on daemon conflict |
+| `POST /api/cancel` | Sends `SIGTERM` to the active `agy` subprocess group |
+| `POST /api/sync-daemon` | Restarts `antigravity-cli-daemon.service` when idle so Web/Mobile reloads SQLite from disk |

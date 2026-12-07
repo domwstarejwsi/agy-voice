@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+  <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB00lEQVR42mNgQAOcnNz1QPyfRrieARcAStrT0GJ0bD+QlmM6YgAsB2N6xDnhNDGAlkNCgRLNojquYDxgDtAt2v1ft3D3wDgA5HOrKd/+W0369l9U25X+DgD5HGS51cRv/3Vzd9PXASAfwyy36gfiXmAoaLrSzwG6BbtRLLfqAYZC5m76OADsezTLrbqAuAMYChqutHeAbt5urJZbtQNDIW03bR0gquWKGuxZwGyYsRtsuVUrEDcDQ0HdlXYOUPRuQPE5KOGBgh1muVXT1/+KrnW0cwB6sMPFoZZbNn/8b9n2hjYOAPseyXJFjwaEnGsD3HKLjmf/FTzLqO8A9ASHLg+z3Lzr4X+z3jvUdYCiVwOK5YruEN/zW8iDMYit4FEBt9y0//p/eZ986jkA2XJQggOJSU/z/K90NA6MQWyQGMxyk4kX/xtPPkMdByh6NqBYrugG8T3MchgGicn7FMAtN5p2/L9sQDrlDkC2HJTaYeLYHADCMMuNZhz8bzhrD2UOAKV0ZMtBqR0mB4p7UNCDMCwdgLCsfwbccoO52//LBMdT5gBQggMFO7LlhLBsYMp/maBEsOUyoTG0axENeJuQWg4Y2Gb5gHdMBkXXbMA7pwPZPQcAWkQI83nnbyYAAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Antigravity Voice</title>
+  <style>
+    :root {
+      /* Material 3 Dark Theme Color Tokens (Blue / Android Auto Tonal Palette) */
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-dim: #0d0f14;
+      --md-sys-color-surface-container-low: #191c22;
+      --md-sys-color-surface-container: #1e222a;
+      --md-sys-color-surface-container-high: #282c36;
+      --md-sys-color-surface-container-highest: #333844;
+
+      --md-sys-color-on-surface: #e3e6ee;
+      --md-sys-color-on-surface-variant: #b8c0cc;
+      --md-sys-color-outline: #8c93a0;
+      --md-sys-color-outline-variant: #3e4452;
+
+      /* Primary (Idle / Ready) */
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0b57d0;
+      --md-sys-color-on-primary-container: #eaf2ff;
+
+      /* Secondary (Filter chips & Tonal controls) */
+      --md-sys-color-secondary: #c2e7ff;
+      --md-sys-color-secondary-container: #1f3b5c;
+      --md-sys-color-on-secondary-container: #d3e3fd;
+
+      /* Error / Listening */
+      --md-sys-color-error: #f2b8b5;
+      --md-sys-color-error-container: #8c1d18;
+      --md-sys-color-on-error-container: #f9dedc;
+
+      /* Tertiary / Working (Warm Amber Tonal) */
+      --md-sys-color-tertiary: #f2c97d;
+      --md-sys-color-tertiary-container: #5c4300;
+      --md-sys-color-on-tertiary-container: #ffdf9e;
+
+      /* Speaking (M3 Emerald / Teal Tonal) */
+      --md-sys-color-speak: #6dd58c;
+      --md-sys-color-speak-container: #0f5223;
+      --md-sys-color-on-speak-container: #c4eed0;
+
+      /* Shape & Motion */
+      --md-shape-md: 16px;
+      --md-shape-lg: 24px;
+      --md-shape-xl: 28px;
+      --md-shape-full: 9999px;
+      --md-ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font-family: "Google Sans", "Roboto", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ico {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 14px;
+      gap: 12px;
+    }
+
+    /* TOP APP BAR — Conversation Selector (M3 Surface Container High Pill) */
+    .conv-btn {
+      width: 100%;
+      min-height: 58px;
+      background: var(--md-sys-color-surface-container-high);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: var(--md-shape-full);
+      color: var(--md-sys-color-on-surface);
+      font-size: 18px;
+      font-weight: 600;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s var(--md-ease), transform 0.12s var(--md-ease);
+    }
+
+    .conv-btn:active {
+      background: var(--md-sys-color-surface-container-highest);
+      transform: scale(0.99);
+    }
+
+    .conv-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .conv-left .ico {
+      color: var(--md-sys-color-primary);
+    }
+
+    .conv-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* M3 FILTER CHIPS */
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pill {
+      min-height: 44px;
+      border-radius: var(--md-shape-full);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      letter-spacing: 0.25px;
+      transition: background 0.18s var(--md-ease), color 0.18s var(--md-ease), border-color 0.18s var(--md-ease), transform 0.1s var(--md-ease);
+    }
+
+    .pill .ico {
+      width: 19px;
+      height: 19px;
+    }
+
+    .pill:active {
+      transform: scale(0.97);
+    }
+
+    .pill.on {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    /* M3 CONVERSATION CARD (Tonal Elevation) */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-shape-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-bar {
+      padding: 11px 18px;
+      background: var(--md-sys-color-surface-container);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--md-sys-color-primary);
+      display: inline-block;
+      box-shadow: 0 0 8px rgba(168, 199, 250, 0.55);
+      transition: background 0.2s var(--md-ease);
+    }
+
+    .status-dot.listening {
+      background: var(--md-sys-color-error);
+      box-shadow: 0 0 10px rgba(242, 184, 181, 0.7);
+      animation: pulseDot 0.9s infinite;
+    }
+    .status-dot.working {
+      background: var(--md-sys-color-tertiary);
+      box-shadow: 0 0 10px rgba(242, 201, 125, 0.7);
+      animation: pulseDot 0.75s infinite;
+    }
+    .status-dot.speaking {
+      background: var(--md-sys-color-speak);
+      box-shadow: 0 0 10px rgba(109, 213, 140, 0.7);
+      animation: pulseDot 0.9s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+
+    .wake-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--md-sys-color-outline);
+      letter-spacing: 0.4px;
+    }
+
+    .sync-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--md-sys-color-tertiary-container);
+      color: var(--md-sys-color-on-tertiary-container);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .sync-banner.show {
+      display: flex;
+    }
+
+    .sync-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sync-pill-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--md-shape-full);
+      border: none;
+      background: var(--md-sys-color-tertiary);
+      color: #261900;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      user-select: text;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .msg {
+      padding: 14px 18px;
+      font-size: 20px;
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 94%;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      border-radius: 22px 22px 6px 22px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border-radius: 22px 22px 22px 6px;
+    }
+
+    .msg.error {
+      align-self: stretch;
+      max-width: 100%;
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      border-radius: 18px;
+    }
+
+    .live-heard {
+      padding: 14px 18px;
+      background: rgba(140, 29, 24, 0.55);
+      border-top: 1px solid rgba(242, 184, 181, 0.3);
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-error-container);
+      display: none;
+    }
+
+    .live-heard.show {
+      display: block;
+    }
+
+    /* CONTROLS — M3 Expressive Primary Action + Tonal Pills */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .main-btn {
+      width: 100%;
+      min-height: min(29dvh, 206px);
+      border: none;
+      border-radius: 34px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      transition: background 0.22s var(--md-ease), color 0.22s var(--md-ease), border-radius 0.16s var(--md-ease), transform 0.12s var(--md-ease), box-shadow 0.22s var(--md-ease);
+    }
+
+    .main-btn:active {
+      transform: scale(0.975);
+      border-radius: 22px;
+    }
+
+    .main-btn .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-btn .icon svg {
+      width: 54px;
+      height: 54px;
+      fill: currentColor;
+    }
+
+    .main-btn .sub {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.88;
+      letter-spacing: 0.15px;
+    }
+
+    .main-btn.idle {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .main-btn.listening {
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      box-shadow: 0 0 0 5px rgba(242, 184, 181, 0.28), 0 6px 22px rgba(140, 29, 24, 0.45);
+    }
+
+    .main-btn.working {
+      background: var(--md-sys-color-tertiary-container);
+      color: var(--md-sys-color-on-tertiary-container);
+    }
+
+    .main-btn.speaking {
+      background: var(--md-sys-color-speak-container);
+      color: var(--md-sys-color-on-speak-container);
+    }
+
+    .sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sec-btn {
+      min-height: 66px;
+      border-radius: var(--md-shape-full);
+      border: none;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background 0.16s var(--md-ease), color 0.16s var(--md-ease), transform 0.1s var(--md-ease);
+    }
+
+    .sec-btn:active {
+      background: var(--md-sys-color-surface-container-highest);
+      transform: scale(0.98);
+    }
+
+    .sec-btn.danger {
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+    }
+
+    /* M3 FULLSCREEN SHEETS / MODALS */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: var(--md-sys-color-surface);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)) 16px;
+      gap: 14px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .close-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--md-shape-full);
+      border: none;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-btn:active {
+      background: var(--md-sys-color-surface-container-highest);
+    }
+
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .conv-item {
+      width: 100%;
+      min-height: 74px;
+      padding: 14px 18px;
+      border-radius: var(--md-shape-lg);
+      border: 1px solid transparent;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.14s var(--md-ease);
+    }
+
+    .conv-item:active {
+      background: var(--md-sys-color-surface-container-highest);
+    }
+
+    .conv-item.new {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 20px;
+      font-weight: 600;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      border-radius: var(--md-shape-full);
+    }
+
+    .conv-item.sync-action {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-primary);
+      font-size: 18px;
+      font-weight: 600;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      min-height: 60px;
+      border-radius: var(--md-shape-full);
+    }
+
+    .conv-item.sync-action:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .conv-item.active {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      border-color: rgba(168, 199, 250, 0.35);
+    }
+
+    .conv-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .web-badge {
+      padding: 3px 9px;
+      border-radius: var(--md-shape-full);
+      background: var(--md-sys-color-tertiary-container);
+      color: var(--md-sys-color-on-tertiary-container);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+
+    .conv-item-title {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.28;
+    }
+
+    .conv-item-meta {
+      font-size: 14px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .text-area {
+      flex: 1;
+      width: 100%;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-shape-lg);
+      color: var(--md-sys-color-on-surface);
+      font-size: 22px;
+      padding: 18px;
+      resize: none;
+      font-family: inherit;
+      user-select: text;
+      outline: none;
+    }
+
+    .text-area:focus {
+      border-color: var(--md-sys-color-primary);
+    }
+
+    .send-text-btn {
+      min-height: 74px;
+      border-radius: var(--md-shape-full);
+      border: none;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .send-text-btn:active {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <button id="convBtn" class="conv-btn" type="button">
+      <span class="conv-left">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12Z"/></svg>
+        <span id="convTitle" class="conv-title">Nowa rozmowa</span>
+      </span>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z"/></svg>
+    </button>
+
+    <div class="toggles">
+      <button id="toggleTts" class="pill on" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+        <span>GŁOS</span>
+      </button>
+      <button id="toggleShort" class="pill on" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99ZM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16Zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5ZM5 11l1.5-4.5h11L19 11H5Z"/></svg>
+        <span>KRÓTKO</span>
+      </button>
+      <button id="toggleAuto" class="pill on" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8H7Z"/></svg>
+        <span>AUTO</span>
+      </button>
+      <button id="toggleAutoListen" class="pill" type="button">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        <span>NASŁUCH</span>
+      </button>
+    </div>
+
+    <div class="stage">
+      <div class="status-bar">
+        <div class="status-left">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">GOTOWY</span>
+        </div>
+        <span id="wakeBadge" class="wake-badge"></span>
+      </div>
+      <div id="syncBanner" class="sync-banner">
+        <div class="sync-banner-text">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z"/></svg>
+          <span>Wątek otwarty w Web/Mobile — zsynchronizuj przed wysłaniem</span>
+        </div>
+        <button id="syncBannerBtn" class="sync-pill-btn" type="button">SYNC</button>
+      </div>
+      <div id="messages" class="messages">
+        <div class="msg assistant">Dotknij przycisk MÓW i mów. Odpowiedź zostanie przeczytana na głos.</div>
+      </div>
+      <div id="liveHeard" class="live-heard"></div>
+    </div>
+
+    <div class="controls">
+      <button id="mainBtn" class="main-btn idle" type="button">
+        <span id="mainIcon" class="icon"></span>
+        <span id="mainLabel">MÓW</span>
+        <span id="mainSub" class="sub">Dotknij aby mówić</span>
+      </button>
+      <div class="sub-row">
+        <button id="leftBtn" class="sec-btn" type="button"></button>
+        <button id="rightBtn" class="sec-btn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+          <span>TEKST</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERSATION MODAL -->
+  <div id="convModal" class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Wybierz rozmowę</div>
+      <button id="closeConv" class="close-btn" type="button" aria-label="Zamknij">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+      </button>
+    </div>
+    <div id="convList" class="conv-list"></div>
+  </div>
+
+  <!-- TEXT INPUT MODAL -->
+  <div id="textModal" class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Wpisz wiadomość</div>
+      <button id="closeText" class="close-btn" type="button" aria-label="Zamknij">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+      </button>
+    </div>
+    <textarea id="textInput" class="text-area" placeholder="Wpisz polecenie dla Antigravity..."></textarea>
+    <button id="sendTextBtn" class="send-text-btn" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg>
+      <span>WYŚLIJ</span>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      const ICONS = {
+        mic: '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>',
+        send: '<svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg>',
+        stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6V6Z"/></svg>',
+        mute: '<svg viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/></svg>',
+        replay: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02Z"/></svg>',
+        close: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>',
+        stopSm: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6h12v12H6V6Z"/></svg>',
+        add: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>',
+        sync: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8Zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3Z"/></svg>',
+      };
+
+      const savedTitle = (localStorage.getItem('agy_conv_title') || 'Nowa rozmowa').replace(/^➕\s*/, '');
+      const state = {
+        mode: 'idle', // idle | listening | working | speaking
+        convId: localStorage.getItem('agy_conv_id') || '',
+        convTitle: savedTitle || 'Nowa rozmowa',
+        daemonOpen: false,
+        syncing: false,
+        tts: localStorage.getItem('agy_tts') !== '0',
+        shortMode: localStorage.getItem('agy_short') !== '0',
+        autoSend: localStorage.getItem('agy_auto') !== '0',
+        autoListen: localStorage.getItem('agy_auto_listen') === '1',
+        lastSpoken: '',
+        heardFinal: '',
+        heardInterim: '',
+        recognition: null,
+        silenceTimer: null,
+        autoListenTimer: null,
+        speechGen: 0,
+        currentUtterance: null,
+        abortCtrl: null,
+        wakeLock: null,
+        plVoice: null,
+        audioCtx: null,
+      };
+
+      const el = {
+        convBtn: document.getElementById('convBtn'),
+        convTitle: document.getElementById('convTitle'),
+        toggleTts: document.getElementById('toggleTts'),
+        toggleShort: document.getElementById('toggleShort'),
+        toggleAuto: document.getElementById('toggleAuto'),
+        toggleAutoListen: document.getElementById('toggleAutoListen'),
+        statusDot: document.getElementById('statusDot'),
+        statusText: document.getElementById('statusText'),
+        wakeBadge: document.getElementById('wakeBadge'),
+        syncBanner: document.getElementById('syncBanner'),
+        syncBannerBtn: document.getElementById('syncBannerBtn'),
+        messages: document.getElementById('messages'),
+        liveHeard: document.getElementById('liveHeard'),
+        mainBtn: document.getElementById('mainBtn'),
+        mainIcon: document.getElementById('mainIcon'),
+        mainLabel: document.getElementById('mainLabel'),
+        mainSub: document.getElementById('mainSub'),
+        leftBtn: document.getElementById('leftBtn'),
+        rightBtn: document.getElementById('rightBtn'),
+        convModal: document.getElementById('convModal'),
+        convList: document.getElementById('convList'),
+        closeConv: document.getElementById('closeConv'),
+        textModal: document.getElementById('textModal'),
+        textInput: document.getElementById('textInput'),
+        closeText: document.getElementById('closeText'),
+        sendTextBtn: document.getElementById('sendTextBtn'),
+      };
+
+      // Register SW for Android PWA installability
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      function beep(freq = 660, durationMs = 90) {
+        try {
+          if (!state.audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            state.audioCtx = new AC();
+          }
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start();
+          osc.stop(state.audioCtx.currentTime + durationMs / 1000);
+        } catch {}
+      }
+
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          el.wakeBadge.textContent = 'EKRAN AKTYWNY';
+          state.wakeLock.addEventListener('release', () => {
+            el.wakeBadge.textContent = '';
+          });
+        } catch {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') requestWakeLock();
+      });
+
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        state.plVoice =
+          voices.find((v) => v.lang.toLowerCase() === 'pl-pl' && /google|polski/i.test(v.name)) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('pl')) ||
+          null;
+      }
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      function setDaemonOpen(isOpen) {
+        state.daemonOpen = Boolean(isOpen);
+        el.syncBanner.classList.toggle('show', state.daemonOpen);
+      }
+
+      async function syncDaemon(triggerBtn) {
+        if (state.syncing) return false;
+        state.syncing = true;
+        if (triggerBtn) triggerBtn.disabled = true;
+        el.syncBannerBtn.disabled = true;
+        const prevStatus = el.statusText.textContent;
+        el.statusText.textContent = 'SYNCHRONIZUJĘ WEB/MOBILE...';
+        try {
+          const resp = await fetch('/api/sync-daemon', { method: 'POST' });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) {
+            appendMsg('error', data.error || 'Nie udało się zsynchronizować demona.');
+            el.statusText.textContent = prevStatus;
+            return false;
+          }
+          setDaemonOpen(false);
+          el.statusText.textContent = 'ZSYNCHRONIZOWANO';
+          appendMsg('assistant', data.message || 'Zsynchronizowano z Web/Mobile.');
+          return true;
+        } catch (err) {
+          appendMsg('error', 'Błąd synchronizacji: ' + err.message);
+          el.statusText.textContent = prevStatus;
+          return false;
+        } finally {
+          state.syncing = false;
+          el.syncBannerBtn.disabled = false;
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      function syncToggles() {
+        el.toggleTts.classList.toggle('on', state.tts);
+        el.toggleShort.classList.toggle('on', state.shortMode);
+        el.toggleAuto.classList.toggle('on', state.autoSend);
+        el.toggleAutoListen.classList.toggle('on', state.autoListen);
+        el.convTitle.textContent = state.convTitle;
+      }
+
+      function setMode(mode, statusOverride) {
+        state.mode = mode;
+        el.mainBtn.className = 'main-btn ' + mode;
+        el.statusDot.className = 'status-dot ' + (mode === 'idle' ? '' : mode);
+
+        if (mode === 'idle') {
+          el.statusText.textContent = statusOverride || 'GOTOWY';
+          el.mainIcon.innerHTML = ICONS.mic;
+          el.mainLabel.textContent = 'MÓW';
+          el.mainSub.textContent = state.autoSend ? 'Dotknij i mów (wyśle po ciszy)' : 'Dotknij aby nagrywać';
+          el.leftBtn.innerHTML = ICONS.replay + '<span>POWTÓRZ</span>';
+          el.leftBtn.classList.remove('danger');
+          el.liveHeard.classList.remove('show');
+        } else if (mode === 'listening') {
+          el.statusText.textContent = statusOverride || 'SŁUCHAM...';
+          el.mainIcon.innerHTML = ICONS.send;
+          el.mainLabel.textContent = 'WYŚLIJ';
+          el.mainSub.textContent = 'Dotknij aby wysłać od razu';
+          el.leftBtn.innerHTML = ICONS.close + '<span>ANULUJ</span>';
+          el.leftBtn.classList.add('danger');
+        } else if (mode === 'working') {
+          el.statusText.textContent = statusOverride || 'PRACUJĘ...';
+          el.mainIcon.innerHTML = ICONS.stop;
+          el.mainLabel.textContent = 'STOP';
+          el.mainSub.textContent = 'Dotknij aby przerwać';
+          el.leftBtn.innerHTML = ICONS.replay + '<span>POWTÓRZ</span>';
+          el.leftBtn.classList.remove('danger');
+          el.liveHeard.classList.remove('show');
+        } else if (mode === 'speaking') {
+          el.statusText.textContent = statusOverride || 'CZYTAM ODPOWIEDŹ...';
+          el.mainIcon.innerHTML = ICONS.mute;
+          el.mainLabel.textContent = 'PRZERWIJ I MÓW';
+          el.mainSub.textContent = 'Dotknij aby uciszyć i mówić';
+          el.leftBtn.innerHTML = ICONS.stopSm + '<span>CISZA</span>';
+          el.leftBtn.classList.add('danger');
+        }
+      }
+
+      function appendMsg(role, text) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + role;
+        div.textContent = text;
+        el.messages.appendChild(div);
+        el.messages.scrollTop = el.messages.scrollHeight;
+        return div;
+      }
+
+      function clearAutoListenTimer() {
+        if (state.autoListenTimer) {
+          clearTimeout(state.autoListenTimer);
+          state.autoListenTimer = null;
+        }
+      }
+
+      function playListenCueChime() {
+        beep(660, 75);
+        setTimeout(() => beep(920, 95), 95);
+      }
+
+      function playListenEndChime() {
+        beep(440, 75);
+        setTimeout(() => beep(330, 95), 95);
+      }
+
+      function stopSpeaking() {
+        state.speechGen++;
+        state.currentUtterance = null;
+        clearAutoListenTimer();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (state.mode === 'speaking') setMode('idle');
+      }
+
+      function splitSpeechChunks(text, maxLen = 210) {
+        const sentences = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+        const chunks = [];
+        let buf = '';
+        for (const s of sentences) {
+          const t = s.trim();
+          if (!t) continue;
+          if ((buf + ' ' + t).trim().length <= maxLen) {
+            buf = (buf + ' ' + t).trim();
+          } else {
+            if (buf) chunks.push(buf);
+            if (t.length <= maxLen) {
+              buf = t;
+            } else {
+              for (let i = 0; i < t.length; i += maxLen) {
+                chunks.push(t.slice(i, i + maxLen));
+              }
+              buf = '';
+            }
+          }
+        }
+        if (buf) chunks.push(buf);
+        return chunks;
+      }
+
+      function speakText(text, onFinished = null) {
+        if (!text || !('speechSynthesis' in window)) {
+          if (typeof onFinished === 'function') onFinished();
+          return;
+        }
+        stopSpeaking();
+        const gen = ++state.speechGen;
+        state.lastSpoken = text;
+        const chunks = splitSpeechChunks(text);
+        if (!chunks.length) {
+          if (typeof onFinished === 'function') onFinished();
+          return;
+        }
+
+        setMode('speaking');
+        let idx = 0;
+        const speakNext = () => {
+          if (gen !== state.speechGen || state.mode !== 'speaking') return;
+          if (idx >= chunks.length) {
+            setMode('idle');
+            if (typeof onFinished === 'function') onFinished();
+            return;
+          }
+          const u = new SpeechSynthesisUtterance(chunks[idx++]);
+          state.currentUtterance = u;
+          u.lang = 'pl-PL';
+          u.rate = 1.08;
+          if (state.plVoice) u.voice = state.plVoice;
+          u.onend = speakNext;
+          u.onerror = () => {
+            if (gen === state.speechGen && state.mode === 'speaking') {
+              state.currentUtterance = null;
+              setMode('idle');
+            }
+          };
+          window.speechSynthesis.speak(u);
+        };
+        speakNext();
+      }
+
+      function triggerAutoListen() {
+        if (!state.autoListen || state.mode !== 'idle') return;
+        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+
+        clearAutoListenTimer();
+        const gen = ++state.speechGen;
+        setMode('idle', 'ZARAZ SŁUCHAM...');
+
+        const finishAndOpenMic = () => {
+          if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
+          playListenCueChime();
+          // Pause briefly so chime/TTS finishes and Bluetooth switches A2DP -> HFP cleanly
+          state.autoListenTimer = setTimeout(() => {
+            state.autoListenTimer = null;
+            if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
+            if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
+            startListening({ fromAuto: true, skipBeep: true });
+          }, 450);
+        };
+
+        if (state.tts && 'speechSynthesis' in window) {
+          state.autoListenTimer = setTimeout(() => {
+            state.autoListenTimer = null;
+            if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
+            let done = false;
+            const proceed = () => {
+              if (done) return;
+              done = true;
+              clearAutoListenTimer();
+              finishAndOpenMic();
+            };
+            const cue = new SpeechSynthesisUtterance('Słucham.');
+            state.currentUtterance = cue;
+            cue.lang = 'pl-PL';
+            cue.rate = 1.05;
+            if (state.plVoice) cue.voice = state.plVoice;
+            cue.onend = proceed;
+            cue.onerror = proceed;
+            // Fallback in case Android Chrome omits onend on a very short utterance
+            state.autoListenTimer = setTimeout(proceed, 1800);
+            window.speechSynthesis.speak(cue);
+          }, 180);
+        } else {
+          finishAndOpenMic();
+        }
+      }
+
+      function clearSilenceTimer() {
+        if (state.silenceTimer) {
+          clearTimeout(state.silenceTimer);
+          state.silenceTimer = null;
+        }
+      }
+
+      function stopListening(shouldSend) {
+        clearSilenceTimer();
+        const rec = state.recognition;
+        state.recognition = null;
+        if (rec) {
+          rec.onend = null;
+          rec.onerror = null;
+          rec.onresult = null;
+          try { rec.stop(); } catch {}
+        }
+        const text = (state.heardFinal + ' ' + state.heardInterim).trim();
+        state.heardFinal = '';
+        state.heardInterim = '';
+        el.liveHeard.classList.remove('show');
+        el.liveHeard.textContent = '';
+
+        if (shouldSend && text) {
+          sendPrompt(text);
+        } else {
+          setMode('idle');
+        }
+      }
+
+      function startListening(opts = {}) {
+        const fromAuto = Boolean(opts.fromAuto);
+        const skipBeep = Boolean(opts.skipBeep);
+        requestWakeLock();
+        stopSpeaking();
+
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          appendMsg('error', 'Przeglądarka nie obsługuje rozpoznawania mowy (użyj Android Chrome).');
+          return;
+        }
+
+        state.heardFinal = '';
+        state.heardInterim = '';
+        el.liveHeard.textContent = 'Słucham...';
+        el.liveHeard.classList.add('show');
+        setMode('listening');
+        if (!skipBeep) beep(740, 85);
+
+        const rec = new SR();
+        rec.lang = 'pl-PL';
+        rec.continuous = true;
+        rec.interimResults = true;
+        state.recognition = rec;
+
+        const armSilence = () => {
+          clearSilenceTimer();
+          if (!state.autoSend) return;
+          state.silenceTimer = setTimeout(() => {
+            if (state.mode === 'listening') {
+              const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+              if (combined) stopListening(true);
+            }
+          }, 2300);
+        };
+
+        rec.onresult = (ev) => {
+          let finalStr = '';
+          let interimStr = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            const r = ev.results[i];
+            if (r.isFinal) finalStr += r[0].transcript + ' ';
+            else interimStr += r[0].transcript;
+          }
+          state.heardFinal = finalStr.trim();
+          state.heardInterim = interimStr.trim();
+          const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+          el.liveHeard.textContent = combined || 'Słucham...';
+          if (combined) armSilence();
+        };
+
+        rec.onerror = (ev) => {
+          if (ev.error === 'no-speech') {
+            if (fromAuto) playListenEndChime();
+            stopListening(false);
+            return;
+          }
+          if (ev.error !== 'aborted') {
+            if (fromAuto) {
+              playListenEndChime();
+              stopListening(false);
+              setMode('idle', 'DOTKNIJ MÓW (' + ev.error + ')');
+              return;
+            }
+            appendMsg('error', 'Błąd mikrofonu: ' + ev.error);
+          }
+          stopListening(false);
+        };
+
+        rec.onend = () => {
+          if (state.mode !== 'listening') return;
+          const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+          if (combined && state.autoSend) {
+            stopListening(true);
+          } else if (!combined) {
+            if (fromAuto) playListenEndChime();
+            stopListening(false);
+          }
+        };
+
+        try {
+          rec.start();
+        } catch (err) {
+          state.recognition = null;
+          if (fromAuto) {
+            playListenEndChime();
+            setMode('idle', 'DOTKNIJ MÓW (' + (err.name || 'err') + ')');
+          } else {
+            appendMsg('error', 'Nie udało się uruchomić mikrofonu: ' + err.message);
+            setMode('idle');
+          }
+        }
+      }
+
+      async function cancelRun() {
+        if (state.abortCtrl) {
+          state.abortCtrl.abort();
+          state.abortCtrl = null;
+        }
+        try {
+          await fetch('/api/cancel', { method: 'POST' });
+        } catch {}
+        setMode('idle', 'PRZERWANO');
+      }
+
+      async function sendPrompt(prompt) {
+        requestWakeLock();
+        stopSpeaking();
+        beep(520, 70);
+        setTimeout(() => beep(680, 70), 90);
+
+        appendMsg('user', prompt);
+        const replyDiv = appendMsg('assistant', '...');
+        let replyText = '';
+        setMode('working', 'WYSYŁAM...');
+
+        state.abortCtrl = new AbortController();
+        try {
+          const resp = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt,
+              conversation_id: state.convId || null,
+              voice_short: state.shortMode,
+            }),
+            signal: state.abortCtrl.signal,
+          });
+
+          if (!resp.ok) {
+            const errJson = await resp.json().catch(() => ({}));
+            if (resp.status === 409 && errJson.code === 'DAEMON_CONFLICT') {
+              setDaemonOpen(true);
+            }
+            throw new Error(errJson.error || 'HTTP ' + resp.status);
+          }
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let curEvent = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const rawLine of lines) {
+              const line = rawLine.trimEnd();
+              if (line.startsWith('event:')) {
+                curEvent = line.slice(6).trim();
+              } else if (line.startsWith('data:')) {
+                const jsonStr = line.slice(5).trim();
+                if (!jsonStr) continue;
+                let data;
+                try { data = JSON.parse(jsonStr); } catch { continue; }
+
+                if (curEvent === 'init') {
+                  if (data.conversation_id) {
+                    state.convId = data.conversation_id;
+                    localStorage.setItem('agy_conv_id', state.convId);
+                    if (state.convTitle === 'Nowa rozmowa') {
+                      state.convTitle = prompt.slice(0, 42);
+                      localStorage.setItem('agy_conv_title', state.convTitle);
+                      syncToggles();
+                    }
+                  }
+                } else if (curEvent === 'status') {
+                  el.statusText.textContent = (data.text || 'PRACUJĘ...').toUpperCase();
+                } else if (curEvent === 'delta') {
+                  replyText += data.text || '';
+                  replyDiv.textContent = replyText;
+                  el.messages.scrollTop = el.messages.scrollHeight;
+                } else if (curEvent === 'done') {
+                  if (data.conversation_id) {
+                    state.convId = data.conversation_id;
+                    localStorage.setItem('agy_conv_id', state.convId);
+                  }
+                  const finalText = data.response || replyText || '(pusta odpowiedź)';
+                  replyDiv.textContent = finalText;
+                  el.messages.scrollTop = el.messages.scrollHeight;
+                  const spoken = data.spoken || finalText;
+                  state.lastSpoken = spoken;
+                  if (state.tts) {
+                    beep(880, 90);
+                    speakText(spoken, () => {
+                      if (state.autoListen) triggerAutoListen();
+                    });
+                  } else {
+                    setMode('idle');
+                    if (state.autoListen) {
+                      triggerAutoListen();
+                    } else {
+                      beep(880, 90);
+                    }
+                  }
+                } else if (curEvent === 'cancelled') {
+                  replyDiv.textContent = replyText || '(Przerwano)';
+                  setMode('idle', 'PRZERWANO');
+                } else if (curEvent === 'error') {
+                  replyDiv.className = 'msg error';
+                  replyDiv.textContent = 'Błąd: ' + (data.error || 'Nieznany błąd');
+                  setMode('idle', 'BŁĄD');
+                }
+              }
+            }
+          }
+
+          if (state.mode === 'working') {
+            setMode('idle');
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            replyDiv.textContent = replyText || '(Przerwano)';
+            setMode('idle', 'PRZERWANO');
+          } else {
+            replyDiv.className = 'msg error';
+            replyDiv.textContent = 'Błąd połączenia: ' + err.message;
+            setMode('idle', 'BŁĄD');
+          }
+        } finally {
+          state.abortCtrl = null;
+        }
+      }
+
+      async function loadHistory(convId) {
+        if (!convId) {
+          setDaemonOpen(false);
+          el.messages.innerHTML = '';
+          appendMsg('assistant', 'Nowa rozmowa. Dotknij przycisk MÓW i mów.');
+          return;
+        }
+        el.messages.innerHTML = '';
+        appendMsg('assistant', 'Ładuję historię...');
+        try {
+          const resp = await fetch(`/api/conversations/${convId}/history`);
+          const data = await resp.json();
+          setDaemonOpen(Boolean(data.daemon_open));
+          el.messages.innerHTML = '';
+          const msgs = data.messages || [];
+          if (!msgs.length) {
+            appendMsg('assistant', 'Brak historii w tej rozmowie. Dotknij MÓW.');
+            return;
+          }
+          for (const m of msgs) {
+            appendMsg(m.role, m.text);
+            if (m.role === 'assistant' && m.spoken) {
+              state.lastSpoken = m.spoken;
+            }
+          }
+        } catch (err) {
+          el.messages.innerHTML = '';
+          appendMsg('error', 'Nie udało się wczytać historii: ' + err.message);
+        }
+      }
+
+      async function openConversations() {
+        el.convList.innerHTML = '<div style="font-size:18px;padding:12px;color:var(--md-sys-color-on-surface-variant);">Ładuję rozmowy...</div>';
+        el.convModal.classList.add('open');
+
+        const newBtn = document.createElement('button');
+        newBtn.className = 'conv-item new';
+        newBtn.innerHTML = ICONS.add + '<span>NOWA ROZMOWA</span>';
+        newBtn.onclick = () => {
+          state.convId = '';
+          state.convTitle = 'Nowa rozmowa';
+          localStorage.removeItem('agy_conv_id');
+          localStorage.setItem('agy_conv_title', state.convTitle);
+          syncToggles();
+          el.convModal.classList.remove('open');
+          loadHistory('');
+        };
+
+        const syncBtn = document.createElement('button');
+        syncBtn.className = 'conv-item sync-action';
+        syncBtn.innerHTML = ICONS.sync + '<span>SYNCHRONIZUJ Z WEB / MOBILE</span>';
+        syncBtn.onclick = async () => {
+          const ok = await syncDaemon(syncBtn);
+          if (ok) {
+            el.convModal.classList.remove('open');
+            if (state.convId) loadHistory(state.convId);
+          }
+        };
+
+        try {
+          const resp = await fetch('/api/conversations');
+          const data = await resp.json();
+          el.convList.innerHTML = '';
+          el.convList.appendChild(newBtn);
+          el.convList.appendChild(syncBtn);
+
+          for (const c of data.conversations || []) {
+            if (!c.id) continue;
+            const btn = document.createElement('button');
+            btn.className = 'conv-item' + (c.id === state.convId ? ' active' : '');
+            btn.innerHTML = `<div class="conv-item-head"><div class="conv-item-title"></div></div><div class="conv-item-meta"></div>`;
+            btn.querySelector('.conv-item-title').textContent = c.title;
+            if (c.daemon_open) {
+              const badge = document.createElement('span');
+              badge.className = 'web-badge';
+              badge.textContent = 'WEB';
+              btn.querySelector('.conv-item-head').appendChild(badge);
+            }
+            btn.querySelector('.conv-item-meta').textContent = `${c.modified} • ${c.status}`;
+            btn.onclick = () => {
+              state.convId = c.id;
+              state.convTitle = c.title;
+              localStorage.setItem('agy_conv_id', c.id);
+              localStorage.setItem('agy_conv_title', c.title);
+              syncToggles();
+              el.convModal.classList.remove('open');
+              loadHistory(c.id);
+            };
+            el.convList.appendChild(btn);
+          }
+        } catch (err) {
+          el.convList.innerHTML = '';
+          el.convList.appendChild(newBtn);
+          const errEl = document.createElement('div');
+          errEl.className = 'msg error';
+          errEl.textContent = 'Błąd listy rozmów: ' + err.message;
+          el.convList.appendChild(errEl);
+        }
+      }
+
+      // EVENT HANDLERS
+      el.mainBtn.addEventListener('click', () => {
+        if (state.mode === 'idle') {
+          startListening();
+        } else if (state.mode === 'listening') {
+          stopListening(true);
+        } else if (state.mode === 'working') {
+          cancelRun();
+        } else if (state.mode === 'speaking') {
+          stopSpeaking();
+          startListening();
+        }
+      });
+
+      el.leftBtn.addEventListener('click', () => {
+        if (state.mode === 'listening') {
+          stopListening(false);
+        } else if (state.mode === 'speaking') {
+          stopSpeaking();
+        } else if (state.lastSpoken) {
+          speakText(state.lastSpoken, () => {
+            if (state.autoListen) triggerAutoListen();
+          });
+        }
+      });
+
+      el.rightBtn.addEventListener('click', () => {
+        if (state.mode === 'listening') stopListening(false);
+        stopSpeaking();
+        el.textModal.classList.add('open');
+        setTimeout(() => el.textInput.focus(), 80);
+      });
+
+      el.closeText.addEventListener('click', () => el.textModal.classList.remove('open'));
+      el.sendTextBtn.addEventListener('click', () => {
+        const txt = el.textInput.value.trim();
+        if (!txt) return;
+        el.textInput.value = '';
+        el.textModal.classList.remove('open');
+        sendPrompt(txt);
+      });
+
+      el.convBtn.addEventListener('click', () => {
+        stopSpeaking();
+        openConversations();
+      });
+      el.closeConv.addEventListener('click', () => el.convModal.classList.remove('open'));
+      el.syncBannerBtn.addEventListener('click', () => syncDaemon(el.syncBannerBtn));
+
+      el.toggleTts.addEventListener('click', () => {
+        state.tts = !state.tts;
+        localStorage.setItem('agy_tts', state.tts ? '1' : '0');
+        if (!state.tts) stopSpeaking();
+        syncToggles();
+      });
+
+      el.toggleShort.addEventListener('click', () => {
+        state.shortMode = !state.shortMode;
+        localStorage.setItem('agy_short', state.shortMode ? '1' : '0');
+        syncToggles();
+      });
+
+      el.toggleAuto.addEventListener('click', () => {
+        state.autoSend = !state.autoSend;
+        localStorage.setItem('agy_auto', state.autoSend ? '1' : '0');
+        syncToggles();
+        if (state.mode === 'idle') setMode('idle');
+      });
+
+      el.toggleAutoListen.addEventListener('click', () => {
+        state.autoListen = !state.autoListen;
+        localStorage.setItem('agy_auto_listen', state.autoListen ? '1' : '0');
+        if (!state.autoListen) {
+          clearAutoListenTimer();
+          if (state.mode === 'idle' && el.statusText.textContent === 'ZARAZ SŁUCHAM...') {
+            stopSpeaking();
+            setMode('idle');
+          }
+        }
+        syncToggles();
+      });
+
+      syncToggles();
+      setMode('idle');
+      if (state.convId) loadHistory(state.convId);
+    })();
+  </script>
+</body>
+</html>

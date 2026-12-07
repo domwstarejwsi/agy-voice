@@ -1,0 +1,21 @@
+[Unit]
+Description=Antigravity Voice PWA (Android Car-Mode UI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/path/to/your/workspace
+Environment=HOME=/root
+Environment=PATH=/usr/local/bin:/root/.local/bin:/usr/bin:/bin
+Environment=AGY_VOICE_HOST=0.0.0.0
+Environment=AGY_VOICE_PORT=8787
+Environment=AGY_VOICE_WORKDIR=/path/to/your/workspace
+EnvironmentFile=-/opt/agy-voice/secrets.env
+ExecStart=/usr/bin/python3 /opt/agy-voice/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
