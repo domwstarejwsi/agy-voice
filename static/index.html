@@ -912,6 +912,7 @@
         autoSend: localStorage.getItem('agy_auto') !== '0',
         autoListen: localStorage.getItem('agy_auto_listen') === '1',
         lastSpoken: '',
+        heardPrefix: '',
         heardFinal: '',
         heardInterim: '',
         recognition: null,
@@ -1454,6 +1455,11 @@
       }
 
       const NO_SPEECH_TIMEOUT_SEC = 10;
+      const AUTO_SEND_SILENCE_MS = 4000;
+
+      function getHeardText() {
+        return [state.heardPrefix, state.heardFinal, state.heardInterim].filter(Boolean).join(' ').trim();
+      }
 
       function stopListening(shouldSend) {
         clearSilenceTimer();
@@ -1466,7 +1472,8 @@
           rec.onresult = null;
           try { rec.stop(); } catch {}
         }
-        const text = (state.heardFinal + ' ' + state.heardInterim).trim();
+        const text = getHeardText();
+        state.heardPrefix = '';
         state.heardFinal = '';
         state.heardInterim = '';
         el.liveHeard.classList.remove('show');
@@ -1491,6 +1498,7 @@
           return;
         }
 
+        state.heardPrefix = '';
         state.heardFinal = '';
         state.heardInterim = '';
         el.liveHeard.textContent = 'Słucham...';
@@ -1513,7 +1521,7 @@
               clearNoSpeechTimer();
               return;
             }
-            const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+            const combined = getHeardText();
             if (combined) {
               clearNoSpeechTimer();
               return;
@@ -1534,10 +1542,10 @@
           if (!state.autoSend) return;
           state.silenceTimer = setTimeout(() => {
             if (state.mode === 'listening') {
-              const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+              const combined = getHeardText();
               if (combined) stopListening(true);
             }
-          }, 2300);
+          }, AUTO_SEND_SILENCE_MS);
         };
 
         rec.onresult = (ev) => {
@@ -1550,7 +1558,7 @@
           }
           state.heardFinal = finalStr.trim();
           state.heardInterim = interimStr.trim();
-          const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+          const combined = getHeardText();
           el.liveHeard.textContent = combined || 'Słucham...';
           if (combined) {
             clearNoSpeechTimer();
@@ -1560,7 +1568,9 @@
 
         rec.onerror = (ev) => {
           if (ev.error === 'no-speech') {
-            if (fromAuto) playListenEndChime();
+            // If we already captured speech and are waiting out the 4s pause, let onend/silenceTimer handle it
+            if (getHeardText() && state.silenceTimer) return;
+            if (fromAuto || state.autoListen) playListenEndChime();
             stopListening(false);
             return;
           }
@@ -1577,12 +1587,36 @@
         };
 
         rec.onend = () => {
-          if (state.mode !== 'listening') return;
-          const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+          if (state.mode !== 'listening' || state.recognition !== rec) return;
+          const combined = getHeardText();
           if (combined && state.autoSend) {
+            // Android Chrome often ends recognition early (~2-3s); keep listening until the 4s silence timer expires
+            if (state.silenceTimer) {
+              state.heardPrefix = combined;
+              state.heardFinal = '';
+              state.heardInterim = '';
+              try {
+                rec.start();
+                return;
+              } catch {}
+            }
             stopListening(true);
+          } else if (combined && !state.autoSend) {
+            state.heardPrefix = combined;
+            state.heardFinal = '';
+            state.heardInterim = '';
+            try {
+              rec.start();
+              return;
+            } catch {}
           } else if (!combined) {
-            if (fromAuto) playListenEndChime();
+            if (state.noSpeechTimer) {
+              try {
+                rec.start();
+                return;
+              } catch {}
+            }
+            if (fromAuto || state.autoListen) playListenEndChime();
             stopListening(false);
           }
         };

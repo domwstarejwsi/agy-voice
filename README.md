@@ -13,7 +13,7 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
 * **Car-Mode Toggles** (persisted in `localStorage`):
   * `GŁOS`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
   * `KRÓTKO`: Prepends a concise Polish voice-mode prompt instruction.
-  * `AUTO`: Auto-sends recognized speech after 2.3 s of silence.
+  * `AUTO`: Auto-sends recognized speech after 4 s of silence (preserving transcript across Android Chrome recognition restarts).
   * `NASŁUCH`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
 * **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
 * **Automatic Frontend Reload**: Server exposes a live `frontend_version` token (`index.html` mtime + size) in `/api/health` and SSE `done` events. When a new UI version is deployed, the PWA shows an `ODŚWIEŻ` banner and automatically reloads once idle (never interrupting active listening, streaming, or TTS playback).
