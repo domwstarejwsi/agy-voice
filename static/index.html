@@ -91,9 +91,10 @@
     .app {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 14px;
-      gap: 12px;
+      height: 100%;
+      max-height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom)) 14px;
+      gap: 10px;
     }
 
     /* TOP APP BAR — Split Conversation Selector + New Thread Button */
@@ -542,16 +543,17 @@
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .main-btn {
       width: 100%;
-      min-height: min(29dvh, 206px);
+      min-height: clamp(92px, 14.5dvh, 112px);
+      padding: 10px 16px;
       border: none;
-      border-radius: 34px;
-      font-size: 30px;
+      border-radius: 28px;
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: 0.4px;
       cursor: pointer;
@@ -559,14 +561,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 3px;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
       transition: background 0.22s var(--md-ease), color 0.22s var(--md-ease), border-radius 0.16s var(--md-ease), transform 0.12s var(--md-ease), box-shadow 0.22s var(--md-ease);
     }
 
     .main-btn:active {
       transform: scale(0.975);
-      border-radius: 22px;
+      border-radius: 20px;
     }
 
     .main-btn .icon {
@@ -576,13 +578,13 @@
     }
 
     .main-btn .icon svg {
-      width: 54px;
-      height: 54px;
+      width: 34px;
+      height: 34px;
       fill: currentColor;
     }
 
     .main-btn .sub {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 500;
       opacity: 0.88;
       letter-spacing: 0.15px;
@@ -612,16 +614,16 @@
     .sub-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .sec-btn {
-      min-height: 66px;
+      min-height: 54px;
       border-radius: var(--md-shape-full);
       border: none;
       background: var(--md-sys-color-surface-container-high);
       color: var(--md-sys-color-on-surface);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
