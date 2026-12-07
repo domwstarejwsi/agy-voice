@@ -1393,6 +1393,10 @@
         if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open')) return;
 
         clearAutoListenTimer();
+        if (state.reloadTimer) {
+          clearTimeout(state.reloadTimer);
+          state.reloadTimer = null;
+        }
         const gen = ++state.speechGen;
         setMode('idle', 'ZARAZ SŁUCHAM...');
 
@@ -1444,12 +1448,12 @@
 
       function clearNoSpeechTimer() {
         if (state.noSpeechTimer) {
-          clearTimeout(state.noSpeechTimer);
+          clearInterval(state.noSpeechTimer);
           state.noSpeechTimer = null;
         }
       }
 
-      const AUTO_LISTEN_NO_SPEECH_MS = 10000;
+      const NO_SPEECH_TIMEOUT_SEC = 10;
 
       function stopListening(shouldSend) {
         clearSilenceTimer();
@@ -1500,18 +1504,29 @@
         rec.interimResults = true;
         state.recognition = rec;
 
-        if (fromAuto) {
+        if (fromAuto || state.autoListen || state.autoSend) {
           clearNoSpeechTimer();
-          state.noSpeechTimer = setTimeout(() => {
-            state.noSpeechTimer = null;
-            if (state.mode === 'listening') {
-              const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
-              if (!combined) {
-                playListenEndChime();
-                stopListening(false);
-              }
+          let remaining = NO_SPEECH_TIMEOUT_SEC;
+          el.liveHeard.textContent = `Słucham... (${remaining} s)`;
+          state.noSpeechTimer = setInterval(() => {
+            if (state.mode !== 'listening') {
+              clearNoSpeechTimer();
+              return;
             }
-          }, AUTO_LISTEN_NO_SPEECH_MS);
+            const combined = (state.heardFinal + ' ' + state.heardInterim).trim();
+            if (combined) {
+              clearNoSpeechTimer();
+              return;
+            }
+            remaining -= 1;
+            if (remaining <= 0) {
+              clearNoSpeechTimer();
+              if (fromAuto || state.autoListen) playListenEndChime();
+              stopListening(false);
+            } else {
+              el.liveHeard.textContent = `Słucham... (${remaining} s)`;
+            }
+          }, 1000);
         }
 
         const armSilence = () => {
