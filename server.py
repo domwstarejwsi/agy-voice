@@ -32,9 +32,12 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_TOKEN = os.environ.get("AGY_VOICE_TOKEN", "").strip()
 
 VOICE_PREFIX = (
-    "[Tryb głosowy w samochodzie: odpowiedz krótko, zwięźle i naturalnie po polsku, "
-    "w formie nadającej się do odczytania na głos. Pomiń długie bloki kodu, tabele i "
-    "pełne ścieżki plików, chyba że wyraźnie o nie poproszę.]\n\n"
+    "[Tryb głosowy w samochodzie: odpowiadaj maksymalnie zwięźle i naturalnie po polsku, "
+    "w formie do odczytania na głos. Podawaj od razu sedno, konkretny wniosek lub wynik "
+    "działania — bez wstępów, bez tła, bez powtarzania pytania i bez długich wyliczanek. "
+    "Nie pisz komunikatów pośrednich przed uruchamianiem narzędzi. Pomiń bloki kodu, "
+    "tabele i pełne ścieżki plików, chyba że wyraźnie o nie poproszę; szczegóły zostaw "
+    "na wypadek dopytania.]\n\n"
 )
 
 _run_lock = threading.Lock()
