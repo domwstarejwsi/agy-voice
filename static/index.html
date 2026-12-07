@@ -65,7 +65,6 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
@@ -78,6 +77,8 @@
       font-family: "Google Sans", "Roboto", system-ui, -apple-system, sans-serif;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .ico {
@@ -408,16 +409,29 @@
       flex-direction: column;
       gap: 12px;
       user-select: text;
+      -webkit-user-select: text;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .messages *,
+    .live-heard {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     .msg {
       padding: 14px 18px;
       font-size: 20px;
       line-height: 1.42;
-      white-space: pre-wrap;
       word-break: break-word;
       max-width: 94%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-body {
+      white-space: pre-wrap;
     }
 
     .msg.user {
@@ -432,7 +446,84 @@
       background: var(--md-sys-color-surface-container-high);
       color: var(--md-sys-color-on-surface);
       border-radius: 22px 22px 22px 6px;
+    }
+
+    .msg.assistant .msg-body {
       white-space: normal;
+    }
+
+    .msg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .msg-actions.hidden {
+      display: none;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: var(--md-shape-full);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(17, 19, 24, 0.38);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s var(--md-ease), color 0.15s var(--md-ease), border-color 0.15s var(--md-ease);
+    }
+
+    .copy-btn * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .copy-btn .ico {
+      width: 15px;
+      height: 15px;
+    }
+
+    .copy-btn:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .copy-btn.copied {
+      background: var(--md-sys-color-speak-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-speak-container);
+    }
+
+    .code-block-wrap {
+      position: relative;
+      margin: 6px 0 8px 0;
+    }
+
+    .msg.assistant .code-block-wrap:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg.assistant .code-block-wrap pre {
+      margin: 0;
+      padding-top: 38px;
+    }
+
+    .code-copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      min-height: 26px;
+      padding: 2px 9px;
+      font-size: 11px;
+      background: var(--md-sys-color-surface-container-high);
     }
 
     .msg.assistant p {
@@ -991,6 +1082,8 @@
         stopSm: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6h12v12H6V6Z"/></svg>',
         add: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>',
         sync: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8Zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3Z"/></svg>',
+        copy: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/></svg>',
+        check: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>',
       };
 
       const savedTitle = (localStorage.getItem('agy_conv_title') || 'Nowa rozmowa').replace(/^➕\s*/, '');
@@ -1119,9 +1212,10 @@
         if (!state.updateAvailable || state.reloadTimer) return;
         if (state.mode !== 'idle' || state.syncing || state.autoListenTimer) return;
         if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
+        if (window.getSelection && window.getSelection().toString().trim()) return;
         state.reloadTimer = setTimeout(() => {
           state.reloadTimer = null;
-          if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer) {
+          if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer && !(window.getSelection && window.getSelection().toString().trim())) {
             reloadFrontend();
           }
         }, 1200);
@@ -1289,7 +1383,10 @@
       function renderMarkdown(md) {
         const codeBlocks = [];
         const src = String(md || '').replace(/\r\n/g, '\n').replace(/```[^\n]*\n?([\s\S]*?)```/g, (_, body) => {
-          const idx = codeBlocks.push(`<pre><code>${escapeHtml(body.replace(/\n$/, ''))}</code></pre>`) - 1;
+          const cleanBody = body.replace(/\n$/, '');
+          const idx = codeBlocks.push(
+            `<div class="code-block-wrap"><button class="copy-btn code-copy-btn" type="button" data-copy-code="1" aria-label="Kopiuj kod">${ICONS.copy}<span>Kopiuj</span></button><pre><code>${escapeHtml(cleanBody)}</code></pre></div>`
+          ) - 1;
           return `\n\x00CB${idx}\x00\n`;
         });
 
@@ -1398,18 +1495,86 @@
         return out.join('');
       }
 
-      function setMsgContent(div, role, text) {
-        if (role === 'assistant') {
-          div.innerHTML = renderMarkdown(text);
-        } else {
-          div.textContent = text;
+      async function copyToClipboard(text) {
+        if (!text) return false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {}
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
         }
       }
 
-      function appendMsg(role, text) {
+      function flashCopyButton(btn, ok) {
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        if (ok) {
+          btn.classList.add('copied');
+          btn.innerHTML = ICONS.check + '<span>Skopiowano</span>';
+        } else {
+          btn.innerHTML = ICONS.close + '<span>Błąd</span>';
+        }
+        btn._copyTimer = setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = ICONS.copy + '<span>Kopiuj</span>';
+          btn._copyTimer = null;
+        }, 1800);
+      }
+
+      function setMsgContent(div, role, text, opts = {}) {
+        const str = String(text || '');
+        div.dataset.rawText = str;
+        let body = div.querySelector(':scope > .msg-body');
+        if (!body) {
+          body = document.createElement('div');
+          body.className = 'msg-body';
+          div.prepend(body);
+        }
+        if (role === 'assistant') {
+          body.innerHTML = renderMarkdown(str);
+        } else {
+          body.textContent = str;
+        }
+        const actions = div.querySelector(':scope > .msg-actions');
+        if (actions) {
+          const hide = Boolean(opts.hideCopy) || !str.trim() || str.trim() === '...';
+          actions.classList.toggle('hidden', hide);
+        }
+      }
+
+      function appendMsg(role, text, opts = {}) {
         const div = document.createElement('div');
         div.className = 'msg ' + role;
-        setMsgContent(div, role, text);
+        const body = document.createElement('div');
+        body.className = 'msg-body';
+        div.appendChild(body);
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.dataset.copyMsg = '1';
+        copyBtn.setAttribute('aria-label', 'Kopiuj wiadomość');
+        copyBtn.innerHTML = ICONS.copy + '<span>Kopiuj</span>';
+        actions.appendChild(copyBtn);
+        div.appendChild(actions);
+        setMsgContent(div, role, text, opts);
         el.messages.appendChild(div);
         el.messages.scrollTop = el.messages.scrollHeight;
         return div;
@@ -1861,11 +2026,11 @@
                     }
                   }
                 } else if (curEvent === 'cancelled') {
-                  replyDiv.textContent = replyText || '(Przerwano)';
+                  setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
                   setMode('idle', 'PRZERWANO');
                 } else if (curEvent === 'error') {
                   replyDiv.className = 'msg error';
-                  replyDiv.textContent = 'Błąd: ' + (data.error || 'Nieznany błąd');
+                  setMsgContent(replyDiv, 'error', 'Błąd: ' + (data.error || 'Nieznany błąd'));
                   setMode('idle', 'BŁĄD');
                 }
               }
@@ -1877,11 +2042,11 @@
           }
         } catch (err) {
           if (err.name === 'AbortError') {
-            replyDiv.textContent = replyText || '(Przerwano)';
+            setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
             setMode('idle', 'PRZERWANO');
           } else {
             replyDiv.className = 'msg error';
-            replyDiv.textContent = 'Błąd połączenia: ' + err.message;
+            setMsgContent(replyDiv, 'error', 'Błąd połączenia: ' + err.message);
             setMode('idle', 'BŁĄD');
           }
         } finally {
@@ -1893,11 +2058,11 @@
         if (!convId) {
           setDaemonOpen(false);
           el.messages.innerHTML = '';
-          appendMsg('assistant', 'Nowa rozmowa. Dotknij przycisk MÓW i mów.');
+          appendMsg('assistant', 'Nowa rozmowa. Dotknij przycisk MÓW i mów.', { hideCopy: true });
           return;
         }
         el.messages.innerHTML = '';
-        appendMsg('assistant', 'Ładuję historię...');
+        appendMsg('assistant', 'Ładuję historię...', { hideCopy: true });
         try {
           const resp = await fetch(`/api/conversations/${convId}/history`);
           const data = await resp.json();
@@ -1905,7 +2070,7 @@
           el.messages.innerHTML = '';
           const msgs = data.messages || [];
           if (!msgs.length) {
-            appendMsg('assistant', 'Brak historii w tej rozmowie. Dotknij MÓW.');
+            appendMsg('assistant', 'Brak historii w tej rozmowie. Dotknij MÓW.', { hideCopy: true });
             return;
           }
           for (const m of msgs) {
@@ -2053,6 +2218,23 @@
       }
 
       // EVENT HANDLERS
+      el.messages.addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('.copy-btn');
+        if (!btn) return;
+        ev.stopPropagation();
+        let textToCopy = '';
+        if (btn.dataset.copyCode) {
+          const codeEl = btn.closest('.code-block-wrap')?.querySelector('pre code');
+          textToCopy = codeEl ? codeEl.textContent : '';
+        } else if (btn.dataset.copyMsg) {
+          const msgEl = btn.closest('.msg');
+          textToCopy = msgEl?.dataset.rawText || msgEl?.querySelector('.msg-body')?.textContent || '';
+        }
+        if (!textToCopy) return;
+        const ok = await copyToClipboard(textToCopy);
+        flashCopyButton(btn, ok);
+      });
+
       el.mainBtn.addEventListener('click', () => {
         if (state.mode === 'idle') {
           startListening();

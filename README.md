@@ -4,7 +4,7 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
 
 ## Features
 
-* **Google Material 3 Dark UI**: High-contrast tonal dark surfaces designed for low glare during night driving, pill-shaped filter chips, inline SVG Material icons, and a built-in zero-dependency XSS-safe Markdown renderer (headings, lists, code blocks, tables, links).
+* **Google Material 3 Dark UI**: High-contrast tonal dark surfaces designed for low glare during night driving, pill-shaped filter chips, inline SVG Material icons, selectable message text with one-tap copy buttons (per message and per code block), and a built-in zero-dependency XSS-safe Markdown renderer (headings, lists, code blocks, tables, links).
 * **One-Tap Driving Controls**: Giant primary action button (~29% viewport height) that switches M3 tonal container by state:
   * Blue (`MÓW`) — idle / start listening
   * Red (`WYŚLIJ`) — listening / send immediately
