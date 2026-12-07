@@ -11,10 +11,10 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
   * Amber (`STOP`) — agent working / cancel run
   * Emerald (`PRZERWIJ I MÓW`) — speaking reply / interrupt and talk
 * **Car-Mode Toggles** (persisted in `localStorage`):
-  * `GŁOS`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
+  * `CZYTAJ`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
   * `KRÓTKO`: Prepends a concise Polish voice-mode prompt instruction.
   * `AUTO`: Auto-sends recognized speech after 4 s of silence (preserving transcript across Android Chrome recognition restarts).
-  * `NASŁUCH`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
+  * `ROZMOWA`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
 * **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
 * **Model Switcher**: Compact model pill in the status bar opens a full-screen picker backed by `GET /api/models` (cached 1 h from `agy models` with background startup warmup) and persists the chosen model in `localStorage`.
 * **Automatic Frontend Reload**: Server exposes a live `frontend_version` token (`index.html` mtime + size) in `/api/health` and SSE `done` events. When a new UI version is deployed, the PWA shows an `ODŚWIEŻ` banner and automatically reloads once idle (never interrupting active listening, streaming, or TTS playback).
