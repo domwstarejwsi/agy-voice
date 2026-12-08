@@ -1114,6 +1114,10 @@
         speechGen: 0,
         currentUtterance: null,
         abortCtrl: null,
+        recovering: false,
+        streamTimedOut: false,
+        lastStreamEventTs: 0,
+        lastMsgTimeMs: 0,
         workStartTs: 0,
         workStatusBase: 'PRACUJĘ...',
         workTicker: null,
@@ -1199,7 +1203,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           requestWakeLock();
-          pollFrontendVersion();
+          syncLiveStateOnResume();
         }
       });
 
@@ -1968,51 +1972,145 @@
         setMode('idle', 'PRZERWANO');
       }
 
+      function parseMsgTimeMs(iso) {
+        const t = Date.parse(iso || '');
+        return Number.isNaN(t) ? 0 : t;
+      }
+
+      function deliverRecoveredReply(replyDiv, msg) {
+        const ts = parseMsgTimeMs(msg.time);
+        state.lastMsgTimeMs = Math.max(state.lastMsgTimeMs, ts || Date.now());
+        const finalText = msg.text || '(pusta odpowiedź)';
+        replyDiv.className = 'msg assistant';
+        setMsgContent(replyDiv, 'assistant', finalText);
+        el.messages.scrollTop = el.messages.scrollHeight;
+        const spoken = msg.spoken || finalText;
+        state.lastSpoken = spoken;
+        if (state.tts) {
+          beep(880, 90);
+          speakText(spoken, () => {
+            if (state.autoListen) triggerAutoListen();
+          });
+        } else {
+          setMode('idle');
+          if (state.autoListen) triggerAutoListen();
+          else beep(880, 90);
+        }
+      }
+
       async function tryRecoverFromHistory(convId, replyDiv, minEpochMs) {
-        if (!convId) return false;
-        setWorkStatus('ODZYSKUJĘ ODPOWIEDŹ...');
-        const deadline = Date.now() + 24000;
-        while (Date.now() < deadline) {
-          if (state.mode !== 'working') return false;
-          try {
-            const hResp = await fetch('/api/health', { cache: 'no-store' });
-            if (hResp.ok) {
-              const health = await hResp.json();
-              if (!health.active_run) {
-                const histResp = await fetch(`/api/conversations/${convId}/history`, { cache: 'no-store' });
-                if (histResp.ok) {
-                  const hist = await histResp.json();
-                  const msgs = hist.messages || [];
-                  const last = msgs[msgs.length - 1];
-                  if (last && last.role === 'assistant') {
-                    const ts = Date.parse(last.time || '');
-                    if (!Number.isNaN(ts) && ts >= minEpochMs) {
-                      const finalText = last.text || '(pusta odpowiedź)';
-                      setMsgContent(replyDiv, 'assistant', finalText);
-                      el.messages.scrollTop = el.messages.scrollHeight;
-                      const spoken = last.spoken || finalText;
-                      state.lastSpoken = spoken;
-                      if (state.tts) {
-                        beep(880, 90);
-                        speakText(spoken, () => {
-                          if (state.autoListen) triggerAutoListen();
-                        });
-                      } else {
-                        setMode('idle');
-                        if (state.autoListen) triggerAutoListen();
-                        else beep(880, 90);
+        if (state.recovering) return false;
+        state.recovering = true;
+        let targetConvId = convId || state.convId || '';
+        setWorkStatus('ODZYSKUJĘ POŁĄCZENIE...');
+        const deadline = Date.now() + 360000;
+        let consecutiveNetErrs = 0;
+        let idleEmptyRetries = 0;
+        try {
+          while (Date.now() < deadline) {
+            if (state.mode !== 'working') return false;
+            try {
+              const hResp = await fetch('/api/health', { cache: 'no-store' });
+              if (hResp.ok) {
+                consecutiveNetErrs = 0;
+                const health = await hResp.json();
+                checkFrontendVersion(health.frontend_version);
+                if (health.active_conversation_id && !targetConvId) {
+                  targetConvId = health.active_conversation_id;
+                  state.convId = targetConvId;
+                  localStorage.setItem('agy_conv_id', state.convId);
+                }
+                if (health.active_run) {
+                  setWorkStatus('AGENT PRACUJE W TLE...');
+                  idleEmptyRetries = 0;
+                } else {
+                  if (targetConvId) {
+                    const histResp = await fetch(`/api/conversations/${targetConvId}/history`, { cache: 'no-store' });
+                    if (histResp.ok) {
+                      const hist = await histResp.json();
+                      setDaemonOpen(Boolean(hist.daemon_open));
+                      const msgs = hist.messages || [];
+                      const last = msgs[msgs.length - 1];
+                      if (last && last.role === 'assistant') {
+                        const ts = parseMsgTimeMs(last.time);
+                        const isNew = minEpochMs > 0
+                          ? (ts >= minEpochMs)
+                          : (ts > state.lastMsgTimeMs || (!state.lastMsgTimeMs && Boolean(last.text)));
+                        if (isNew) {
+                          deliverRecoveredReply(replyDiv, last);
+                          return true;
+                        }
                       }
-                      return true;
                     }
                   }
+                  idleEmptyRetries++;
+                  if (idleEmptyRetries >= 3) return false;
                 }
-                return false;
+              } else {
+                consecutiveNetErrs++;
+              }
+            } catch {
+              consecutiveNetErrs++;
+            }
+            if (consecutiveNetErrs >= 30) return false;
+            await new Promise((r) => setTimeout(r, idleEmptyRetries > 0 ? 1500 : 3000));
+          }
+          return false;
+        } finally {
+          state.recovering = false;
+        }
+      }
+
+      async function syncLiveStateOnResume(opts = {}) {
+        if (document.visibilityState !== 'visible') return;
+        try {
+          const resp = await fetch('/api/health', { cache: 'no-store' });
+          if (!resp.ok) return;
+          const health = await resp.json();
+          checkFrontendVersion(health.frontend_version);
+
+          if (state.mode === 'working') {
+            if (!state.recovering && state.abortCtrl && state.lastStreamEventTs > 0 && (Date.now() - state.lastStreamEventTs > 15000)) {
+              state.streamTimedOut = true;
+              state.abortCtrl.abort();
+            }
+            return;
+          }
+
+          if (state.mode !== 'idle' || state.recovering) return;
+
+          if (health.active_run) {
+            const activeCid = health.active_conversation_id || state.convId;
+            if (activeCid && (!state.convId || activeCid === state.convId)) {
+              if (!state.convId) {
+                state.convId = activeCid;
+                localStorage.setItem('agy_conv_id', activeCid);
+              }
+              setMode('working', 'AGENT PRACUJE W TLE...');
+              const replyDiv = appendMsg('assistant', '...');
+              const minMs = state.lastMsgTimeMs ? state.lastMsgTimeMs + 1 : 0;
+              const recovered = await tryRecoverFromHistory(activeCid, replyDiv, minMs);
+              if (!recovered && state.mode === 'working') {
+                replyDiv.remove();
+                setMode('idle');
               }
             }
-          } catch {}
-          await new Promise((r) => setTimeout(r, 3000));
-        }
-        return false;
+            return;
+          }
+
+          if (!opts.skipHistoryCheck && state.convId && state.lastMsgTimeMs > 0) {
+            const histResp = await fetch(`/api/conversations/${state.convId}/history`, { cache: 'no-store' });
+            if (!histResp.ok) return;
+            const hist = await histResp.json();
+            setDaemonOpen(Boolean(hist.daemon_open));
+            const msgs = hist.messages || [];
+            const last = msgs[msgs.length - 1];
+            if (last && last.role === 'assistant' && parseMsgTimeMs(last.time) > state.lastMsgTimeMs) {
+              const replyDiv = appendMsg('assistant', '...');
+              deliverRecoveredReply(replyDiv, last);
+            }
+          }
+        } catch {}
       }
 
       async function sendPrompt(prompt) {
@@ -2026,14 +2124,14 @@
         const replyDiv = appendMsg('assistant', '...');
         let replyText = '';
         let finished = false;
-        let streamTimedOut = false;
-        let lastEventTs = Date.now();
+        state.streamTimedOut = false;
+        state.lastStreamEventTs = Date.now();
         setMode('working', 'WYSYŁAM...');
 
         state.abortCtrl = new AbortController();
         const watchdog = setInterval(() => {
-          if (!finished && Date.now() - lastEventTs > 35000) {
-            streamTimedOut = true;
+          if (!finished && !state.recovering && Date.now() - state.lastStreamEventTs > 35000) {
+            state.streamTimedOut = true;
             if (state.abortCtrl) state.abortCtrl.abort();
           }
         }, 5000);
@@ -2056,7 +2154,10 @@
             if (resp.status === 409 && errJson.code === 'DAEMON_CONFLICT') {
               setDaemonOpen(true);
             }
-            throw new Error(errJson.error || 'HTTP ' + resp.status);
+            const httpErr = new Error(errJson.error || 'HTTP ' + resp.status);
+            httpErr.httpStatus = resp.status;
+            httpErr.code = errJson.code || '';
+            throw httpErr;
           }
 
           const reader = resp.body.getReader();
@@ -2067,7 +2168,7 @@
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
-            lastEventTs = Date.now();
+            state.lastStreamEventTs = Date.now();
             buffer += decoder.decode(value, { stream: true });
 
             const lines = buffer.split('\n');
@@ -2082,7 +2183,7 @@
                 if (!jsonStr) continue;
                 let data;
                 try { data = JSON.parse(jsonStr); } catch { continue; }
-                lastEventTs = Date.now();
+                state.lastStreamEventTs = Date.now();
 
                 if (curEvent === 'ping') {
                   continue;
@@ -2104,6 +2205,7 @@
                   el.messages.scrollTop = el.messages.scrollHeight;
                 } else if (curEvent === 'done') {
                   finished = true;
+                  state.lastMsgTimeMs = Date.now();
                   if (data.conversation_id) {
                     state.convId = data.conversation_id;
                     localStorage.setItem('agy_conv_id', state.convId);
@@ -2148,14 +2250,27 @@
             }
           }
         } catch (err) {
-          if (err.name === 'AbortError' && !streamTimedOut) {
+          if (err.name === 'AbortError' && !state.streamTimedOut) {
             setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
             setMode('idle', 'PRZERWANO');
+          } else if (err.httpStatus === 409 && err.code === 'DAEMON_CONFLICT') {
+            replyDiv.className = 'msg error';
+            setMsgContent(replyDiv, 'error', err.message);
+            setMode('idle', 'KONFLIKT WEB/MOBILE');
+          } else if (err.httpStatus === 409) {
+            setMsgContent(replyDiv, 'assistant', 'Agent kończy poprzednie zadanie...');
+            const minMs = state.lastMsgTimeMs ? state.lastMsgTimeMs + 1 : 0;
+            const recovered = await tryRecoverFromHistory(state.convId, replyDiv, minMs);
+            if (!recovered) {
+              replyDiv.className = 'msg error';
+              setMsgContent(replyDiv, 'error', err.message);
+              setMode('idle', 'ZAJĘTY');
+            }
           } else {
             const recovered = await tryRecoverFromHistory(state.convId, replyDiv, sendStartMs - 5000);
             if (!recovered) {
               replyDiv.className = 'msg error';
-              const reason = streamTimedOut ? 'Przekroczono czas oczekiwania na strumień.' : ('Błąd połączenia: ' + err.message);
+              const reason = state.streamTimedOut ? 'Przekroczono czas oczekiwania na strumień.' : ('Błąd połączenia: ' + err.message);
               setMsgContent(replyDiv, 'error', reason);
               setMode('idle', 'BŁĄD');
             }
@@ -2167,6 +2282,7 @@
       }
 
       async function loadHistory(convId) {
+        state.lastMsgTimeMs = 0;
         if (!convId) {
           setDaemonOpen(false);
           el.messages.innerHTML = '';
@@ -2176,7 +2292,7 @@
         el.messages.innerHTML = '';
         appendMsg('assistant', 'Ładuję historię...', { hideCopy: true });
         try {
-          const resp = await fetch(`/api/conversations/${convId}/history`);
+          const resp = await fetch(`/api/conversations/${convId}/history`, { cache: 'no-store' });
           const data = await resp.json();
           setDaemonOpen(Boolean(data.daemon_open));
           el.messages.innerHTML = '';
@@ -2187,6 +2303,8 @@
           }
           for (const m of msgs) {
             appendMsg(m.role, m.text);
+            const t = parseMsgTimeMs(m.time);
+            if (t > state.lastMsgTimeMs) state.lastMsgTimeMs = t;
             if (m.role === 'assistant' && m.spoken) {
               state.lastSpoken = m.spoken;
             }
@@ -2443,7 +2561,10 @@
 
       syncToggles();
       setMode('idle');
-      if (state.convId) loadHistory(state.convId);
+      (async () => {
+        if (state.convId) await loadHistory(state.convId);
+        await syncLiveStateOnResume({ skipHistoryCheck: true });
+      })();
       setTimeout(pollFrontendVersion, 2000);
       setInterval(() => {
         if (state.mode === 'idle') pollFrontendVersion();
