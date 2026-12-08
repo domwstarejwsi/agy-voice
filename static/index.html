@@ -1114,6 +1114,10 @@
         speechGen: 0,
         currentUtterance: null,
         abortCtrl: null,
+        workStartTs: 0,
+        workStatusBase: 'PRACUJĘ...',
+        workTicker: null,
+        lastChimeBucket: 0,
         wakeLock: null,
         plVoice: null,
         audioCtx: null,
@@ -1313,7 +1317,37 @@
         el.modelLabel.textContent = compactModelLabel(state.modelLabel);
       }
 
+      function clearWorkTicker() {
+        if (state.workTicker) {
+          clearInterval(state.workTicker);
+          state.workTicker = null;
+        }
+      }
+
+      function renderWorkStatus() {
+        if (state.mode !== 'working' || !state.workStartTs) return;
+        const sec = Math.max(0, Math.floor((Date.now() - state.workStartTs) / 1000));
+        el.statusText.textContent = sec >= 2 ? `${state.workStatusBase} (${sec} s)` : state.workStatusBase;
+        if (state.tts && sec >= 30) {
+          const bucket = Math.floor(sec / 30);
+          if (bucket > state.lastChimeBucket) {
+            state.lastChimeBucket = bucket;
+            beep(520, 45);
+          }
+        }
+      }
+
+      function setWorkStatus(text) {
+        state.workStatusBase = (text || 'PRACUJĘ...').toUpperCase();
+        if (state.mode === 'working') {
+          renderWorkStatus();
+        } else {
+          el.statusText.textContent = state.workStatusBase;
+        }
+      }
+
       function setMode(mode, statusOverride) {
+        if (mode !== 'working') clearWorkTicker();
         state.mode = mode;
         el.mainBtn.className = 'main-btn ' + mode;
         el.statusDot.className = 'status-dot ' + (mode === 'idle' ? '' : mode);
@@ -1335,7 +1369,12 @@
           el.leftBtn.innerHTML = ICONS.close + '<span>ANULUJ</span>';
           el.leftBtn.classList.add('danger');
         } else if (mode === 'working') {
-          el.statusText.textContent = statusOverride || 'PRACUJĘ...';
+          state.workStartTs = Date.now();
+          state.lastChimeBucket = 0;
+          state.workStatusBase = (statusOverride || 'PRACUJĘ...').toUpperCase();
+          renderWorkStatus();
+          clearWorkTicker();
+          state.workTicker = setInterval(renderWorkStatus, 1000);
           el.mainIcon.innerHTML = ICONS.stop;
           el.mainLabel.textContent = 'STOP';
           el.mainSub.textContent = 'Dotknij aby przerwać';
@@ -1929,18 +1968,76 @@
         setMode('idle', 'PRZERWANO');
       }
 
+      async function tryRecoverFromHistory(convId, replyDiv, minEpochMs) {
+        if (!convId) return false;
+        setWorkStatus('ODZYSKUJĘ ODPOWIEDŹ...');
+        const deadline = Date.now() + 24000;
+        while (Date.now() < deadline) {
+          if (state.mode !== 'working') return false;
+          try {
+            const hResp = await fetch('/api/health', { cache: 'no-store' });
+            if (hResp.ok) {
+              const health = await hResp.json();
+              if (!health.active_run) {
+                const histResp = await fetch(`/api/conversations/${convId}/history`, { cache: 'no-store' });
+                if (histResp.ok) {
+                  const hist = await histResp.json();
+                  const msgs = hist.messages || [];
+                  const last = msgs[msgs.length - 1];
+                  if (last && last.role === 'assistant') {
+                    const ts = Date.parse(last.time || '');
+                    if (!Number.isNaN(ts) && ts >= minEpochMs) {
+                      const finalText = last.text || '(pusta odpowiedź)';
+                      setMsgContent(replyDiv, 'assistant', finalText);
+                      el.messages.scrollTop = el.messages.scrollHeight;
+                      const spoken = last.spoken || finalText;
+                      state.lastSpoken = spoken;
+                      if (state.tts) {
+                        beep(880, 90);
+                        speakText(spoken, () => {
+                          if (state.autoListen) triggerAutoListen();
+                        });
+                      } else {
+                        setMode('idle');
+                        if (state.autoListen) triggerAutoListen();
+                        else beep(880, 90);
+                      }
+                      return true;
+                    }
+                  }
+                }
+                return false;
+              }
+            }
+          } catch {}
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+        return false;
+      }
+
       async function sendPrompt(prompt) {
         requestWakeLock();
         stopSpeaking();
         beep(520, 70);
         setTimeout(() => beep(680, 70), 90);
 
+        const sendStartMs = Date.now();
         appendMsg('user', prompt);
         const replyDiv = appendMsg('assistant', '...');
         let replyText = '';
+        let finished = false;
+        let streamTimedOut = false;
+        let lastEventTs = Date.now();
         setMode('working', 'WYSYŁAM...');
 
         state.abortCtrl = new AbortController();
+        const watchdog = setInterval(() => {
+          if (!finished && Date.now() - lastEventTs > 35000) {
+            streamTimedOut = true;
+            if (state.abortCtrl) state.abortCtrl.abort();
+          }
+        }, 5000);
+
         try {
           const resp = await fetch('/api/chat', {
             method: 'POST',
@@ -1970,6 +2067,7 @@
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
+            lastEventTs = Date.now();
             buffer += decoder.decode(value, { stream: true });
 
             const lines = buffer.split('\n');
@@ -1984,8 +2082,11 @@
                 if (!jsonStr) continue;
                 let data;
                 try { data = JSON.parse(jsonStr); } catch { continue; }
+                lastEventTs = Date.now();
 
-                if (curEvent === 'init') {
+                if (curEvent === 'ping') {
+                  continue;
+                } else if (curEvent === 'init') {
                   if (data.conversation_id) {
                     state.convId = data.conversation_id;
                     localStorage.setItem('agy_conv_id', state.convId);
@@ -1996,12 +2097,13 @@
                     }
                   }
                 } else if (curEvent === 'status') {
-                  el.statusText.textContent = (data.text || 'PRACUJĘ...').toUpperCase();
+                  setWorkStatus(data.text || 'PRACUJĘ...');
                 } else if (curEvent === 'delta') {
                   replyText += data.text || '';
                   setMsgContent(replyDiv, 'assistant', replyText);
                   el.messages.scrollTop = el.messages.scrollHeight;
                 } else if (curEvent === 'done') {
+                  finished = true;
                   if (data.conversation_id) {
                     state.convId = data.conversation_id;
                     localStorage.setItem('agy_conv_id', state.convId);
@@ -2026,9 +2128,11 @@
                     }
                   }
                 } else if (curEvent === 'cancelled') {
+                  finished = true;
                   setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
                   setMode('idle', 'PRZERWANO');
                 } else if (curEvent === 'error') {
+                  finished = true;
                   replyDiv.className = 'msg error';
                   setMsgContent(replyDiv, 'error', 'Błąd: ' + (data.error || 'Nieznany błąd'));
                   setMode('idle', 'BŁĄD');
@@ -2037,19 +2141,27 @@
             }
           }
 
-          if (state.mode === 'working') {
-            setMode('idle');
+          if (!finished && state.mode === 'working') {
+            const recovered = await tryRecoverFromHistory(state.convId, replyDiv, sendStartMs - 5000);
+            if (!recovered) {
+              setMode('idle');
+            }
           }
         } catch (err) {
-          if (err.name === 'AbortError') {
+          if (err.name === 'AbortError' && !streamTimedOut) {
             setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
             setMode('idle', 'PRZERWANO');
           } else {
-            replyDiv.className = 'msg error';
-            setMsgContent(replyDiv, 'error', 'Błąd połączenia: ' + err.message);
-            setMode('idle', 'BŁĄD');
+            const recovered = await tryRecoverFromHistory(state.convId, replyDiv, sendStartMs - 5000);
+            if (!recovered) {
+              replyDiv.className = 'msg error';
+              const reason = streamTimedOut ? 'Przekroczono czas oczekiwania na strumień.' : ('Błąd połączenia: ' + err.message);
+              setMsgContent(replyDiv, 'error', reason);
+              setMode('idle', 'BŁĄD');
+            }
           }
         } finally {
+          clearInterval(watchdog);
           state.abortCtrl = null;
         }
       }

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import re
 import shutil
 import signal
@@ -28,6 +29,7 @@ CONVERSATIONS_DIR = Path(
 )
 DAEMON_UNIT = os.environ.get("AGY_DAEMON_UNIT", "antigravity-cli-daemon.service")
 DAEMON_BUSY_WINDOW_SEC = float(os.environ.get("AGY_DAEMON_BUSY_WINDOW_SEC", "20"))
+SSE_HEARTBEAT_SEC = float(os.environ.get("AGY_SSE_HEARTBEAT_SEC", "10"))
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_TOKEN = os.environ.get("AGY_VOICE_TOKEN", "").strip()
 
@@ -35,9 +37,11 @@ VOICE_PREFIX = (
     "[Tryb głosowy w samochodzie: odpowiadaj maksymalnie zwięźle i naturalnie po polsku, "
     "w formie do odczytania na głos. Podawaj od razu sedno, konkretny wniosek lub wynik "
     "działania — bez wstępów, bez tła, bez powtarzania pytania i bez długich wyliczanek. "
-    "Nie pisz komunikatów pośrednich przed uruchamianiem narzędzi. Pomiń bloki kodu, "
-    "tabele i pełne ścieżki plików, chyba że wyraźnie o nie poproszę; szczegóły zostaw "
-    "na wypadek dopytania.]\n\n"
+    "Nie pisz komunikatów pośrednich przed uruchamianiem narzędzi ani przed końcem zadania. "
+    "Nie używaj asynchronicznych timerów ani narzędzia schedule w trybie głosowym — jeśli "
+    "trzeba chwilę poczekać, zakończ odpowiedź i zaproponuj sprawdzenie później. "
+    "Pomiń bloki kodu, tabele i pełne ścieżki plików, chyba że wyraźnie o nie poproszę; "
+    "szczegóły zostaw na wypadek dopytania.]\n\n"
 )
 
 _run_lock = threading.Lock()
@@ -413,8 +417,14 @@ def _step_label(step_type: str) -> str:
         "view_file": "Czytam plik...",
         "edit_file": "Edytuję plik...",
         "write_to_file": "Zapisuję plik...",
+        "write_file": "Zapisuję plik...",
         "search_web": "Szukam w sieci...",
         "grep_search": "Przeszukuję pliki...",
+        "list_dir": "Przeglądam katalog...",
+        "find_by_name": "Szukam plików...",
+        "schedule": "Czekam na timer...",
+        "manage_task": "Sprawdzam zadanie w tle...",
+        "invoke_subagent": "Uruchamiam podagenta...",
     }
     return labels.get(step_type, f"Pracuję ({step_type})...")
 
@@ -647,6 +657,7 @@ class Handler(BaseHTTPRequestHandler):
         resolved_conv_id = conv_id or ""
         got_result = False
 
+        detached_reaper = False
         try:
             proc = subprocess.Popen(
                 cmd,
@@ -664,7 +675,25 @@ class Handler(BaseHTTPRequestHandler):
             self._sse("status", {"text": "Łączę z agentem..."})
 
             assert proc.stdout is not None
-            for raw_line in proc.stdout:
+            line_queue: queue.Queue[str | None] = queue.Queue()
+
+            def _pump_stdout(stream: Any) -> None:
+                try:
+                    for item in stream:
+                        line_queue.put(item)
+                finally:
+                    line_queue.put(None)
+
+            threading.Thread(target=_pump_stdout, args=(proc.stdout,), daemon=True).start()
+
+            while True:
+                try:
+                    raw_line = line_queue.get(timeout=SSE_HEARTBEAT_SEC)
+                except queue.Empty:
+                    self._sse("ping", {"ts": int(time.time())})
+                    continue
+                if raw_line is None:
+                    break
                 line = raw_line.strip()
                 if not line or not line.startswith("{"):
                     continue
@@ -735,18 +764,40 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 else:
                     self._sse("error", {"error": stderr_out or f"Proces zakończony kodem {rc}"})
-        except BrokenPipeError:
-            cancel_active_run()
+        except (BrokenPipeError, ConnectionResetError):
+            # Client network dropped (e.g. car LTE/tunnel); let agy finish so the client
+            # can recover the final reply from /api/conversations/{id}/history.
+            # Explicit user stops still terminate the run via POST /api/cancel.
+            if proc is not None and proc.poll() is None:
+                detached_reaper = True
+
+                def _reap_proc(p: subprocess.Popen[str]) -> None:
+                    try:
+                        p.wait(timeout=180)
+                    except subprocess.TimeoutExpired:
+                        try:
+                            os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+                        except Exception:
+                            pass
+                    finally:
+                        with _run_lock:
+                            global _active_proc, _active_conv_id
+                            if _active_proc is p:
+                                _active_proc = None
+                                _active_conv_id = None
+
+                threading.Thread(target=_reap_proc, args=(proc,), daemon=True).start()
         except Exception as exc:
             try:
                 self._sse("error", {"error": str(exc)})
             except Exception:
                 pass
         finally:
-            with _run_lock:
-                if _active_proc is proc:
-                    _active_proc = None
-                    _active_conv_id = None
+            if not detached_reaper:
+                with _run_lock:
+                    if _active_proc is proc:
+                        _active_proc = None
+                        _active_conv_id = None
 
 
 def main() -> None:
