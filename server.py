@@ -501,7 +501,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_static("manifest.json", "application/manifest+json; charset=utf-8")
             return
         if path == "/sw.js":
-            self._send_static("sw.js", "application/javascript; charset=utf-8")
+            self._send_static("sw.js", "application/javascript; charset=utf-8", cache="no-store")
             return
         if path == "/icon.svg":
             self._send_static("icon.svg", "image/svg+xml", cache="public, max-age=86400")

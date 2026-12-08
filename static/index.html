@@ -997,6 +997,13 @@
           </button>
         </div>
       </div>
+      <div id="authBanner" class="sync-banner">
+        <div class="sync-banner-text">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2Zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2Zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2Z"/></svg>
+          <span>Sesja wygasła — zaloguj się ponownie przez Cloudflare</span>
+        </div>
+        <button id="authReloginBtn" class="sync-pill-btn" type="button">ZALOGUJ</button>
+      </div>
       <div id="syncBanner" class="sync-banner">
         <div class="sync-banner-text">
           <svg class="ico" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z"/></svg>
@@ -1098,6 +1105,8 @@
         syncing: false,
         frontendVersion: initialMetaVer && initialMetaVer !== '__AGY_FRONTEND_VERSION__' ? initialMetaVer : '',
         updateAvailable: false,
+        authExpired: false,
+        authRedirecting: false,
         reloadTimer: null,
         tts: localStorage.getItem('agy_tts') !== '0',
         shortMode: localStorage.getItem('agy_short') !== '0',
@@ -1140,6 +1149,8 @@
         wakeBadge: document.getElementById('wakeBadge'),
         modelBtn: document.getElementById('modelBtn'),
         modelLabel: document.getElementById('modelLabel'),
+        authBanner: document.getElementById('authBanner'),
+        authReloginBtn: document.getElementById('authReloginBtn'),
         syncBanner: document.getElementById('syncBanner'),
         syncBannerBtn: document.getElementById('syncBannerBtn'),
         updateBanner: document.getElementById('updateBanner'),
@@ -1164,9 +1175,83 @@
         sendTextBtn: document.getElementById('sendTextBtn'),
       };
 
+      // Clean up ?reauth= cache-buster after returning from Cloudflare Access login
+      try {
+        const curUrl = new URL(window.location.href);
+        if (curUrl.searchParams.has('reauth')) {
+          curUrl.searchParams.delete('reauth');
+          const clean = curUrl.pathname + (curUrl.searchParams.toString() ? '?' + curUrl.searchParams.toString() : '') + curUrl.hash;
+          window.history.replaceState(null, '', clean || '/');
+        }
+      } catch {}
+
       // Register SW for Android PWA installability
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+      }
+
+      function isAuthExpiredResponse(resp) {
+        if (!resp) return false;
+        // With redirect:'manual', Cloudflare Access 302 login redirects resolve as opaqueredirect (status 0)
+        if (resp.type === 'opaqueredirect') return true;
+        if (resp.status >= 300 && resp.status < 400) return true;
+        if (resp.redirected && /cloudflareaccess\.com|\/cdn-cgi\/access\//i.test(resp.url || '')) return true;
+        const wwwAuth = (resp.headers && resp.headers.get('www-authenticate')) || '';
+        if (/cloudflare-access/i.test(wwwAuth)) return true;
+        const ct = ((resp.headers && resp.headers.get('content-type')) || '').toLowerCase();
+        if ((resp.status === 200 || resp.status === 401 || resp.status === 403) && ct.includes('text/html')) return true;
+        return false;
+      }
+
+      function triggerReauth(force = false) {
+        if (state.authRedirecting && !force) return;
+        const now = Date.now();
+        let lastTs = 0;
+        try { lastTs = Number(sessionStorage.getItem('agy_reauth_ts') || '0'); } catch {}
+        if (!force && lastTs && (now - lastTs) < 8000) {
+          // Avoid an infinite redirect loop if user pressed Back from the IdP login screen
+          state.authExpired = true;
+          el.authBanner.classList.add('show');
+          el.statusText.textContent = 'WYMAGANE LOGOWANIE';
+          return;
+        }
+        state.authRedirecting = true;
+        state.authExpired = true;
+        el.authBanner.classList.add('show');
+        el.statusText.textContent = 'PRZEKIEROWUJĘ DO LOGOWANIA...';
+        if (state.reloadTimer) {
+          clearTimeout(state.reloadTimer);
+          state.reloadTimer = null;
+        }
+        try { stopSpeaking(); } catch {}
+        try { sessionStorage.setItem('agy_reauth_ts', String(now)); } catch {}
+        const target = '/?reauth=' + now;
+        if (force) {
+          window.location.assign(target);
+        } else {
+          window.location.replace(target);
+        }
+      }
+
+      async function apiFetch(url, options = {}) {
+        const resp = await fetch(url, {
+          credentials: 'same-origin',
+          redirect: 'manual',
+          ...options,
+        });
+        if (isAuthExpiredResponse(resp)) {
+          triggerReauth(false);
+          const err = new Error('Sesja Cloudflare wygasła — przekierowuję do logowania...');
+          err.code = 'AUTH_EXPIRED';
+          err.isAuthExpired = true;
+          throw err;
+        }
+        if (resp.ok && state.authExpired) {
+          state.authExpired = false;
+          el.authBanner.classList.remove('show');
+          try { sessionStorage.removeItem('agy_reauth_ts'); } catch {}
+        }
+        return resp;
       }
 
       function beep(freq = 660, durationMs = 90) {
@@ -1203,6 +1288,19 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           requestWakeLock();
+          syncLiveStateOnResume();
+        }
+      });
+
+      window.addEventListener('pageshow', (ev) => {
+        if (ev.persisted) {
+          requestWakeLock();
+          syncLiveStateOnResume();
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if (document.visibilityState === 'visible') {
           syncLiveStateOnResume();
         }
       });
@@ -1245,7 +1343,7 @@
       async function pollFrontendVersion() {
         if (document.visibilityState !== 'visible') return;
         try {
-          const resp = await fetch('/api/health', { cache: 'no-store' });
+          const resp = await apiFetch('/api/health', { cache: 'no-store' });
           if (!resp.ok) return;
           const data = await resp.json();
           checkFrontendVersion(data.frontend_version);
@@ -1278,7 +1376,7 @@
         const prevStatus = el.statusText.textContent;
         el.statusText.textContent = 'SYNCHRONIZUJĘ WEB/MOBILE...';
         try {
-          const resp = await fetch('/api/sync-daemon', { method: 'POST' });
+          const resp = await apiFetch('/api/sync-daemon', { method: 'POST' });
           const data = await resp.json().catch(() => ({}));
           if (!resp.ok || !data.ok) {
             appendMsg('error', data.error || 'Nie udało się zsynchronizować demona.');
@@ -1967,7 +2065,7 @@
           state.abortCtrl = null;
         }
         try {
-          await fetch('/api/cancel', { method: 'POST' });
+          await apiFetch('/api/cancel', { method: 'POST' });
         } catch {}
         setMode('idle', 'PRZERWANO');
       }
@@ -2010,7 +2108,7 @@
           while (Date.now() < deadline) {
             if (state.mode !== 'working') return false;
             try {
-              const hResp = await fetch('/api/health', { cache: 'no-store' });
+              const hResp = await apiFetch('/api/health', { cache: 'no-store' });
               if (hResp.ok) {
                 consecutiveNetErrs = 0;
                 const health = await hResp.json();
@@ -2025,7 +2123,7 @@
                   idleEmptyRetries = 0;
                 } else {
                   if (targetConvId) {
-                    const histResp = await fetch(`/api/conversations/${targetConvId}/history`, { cache: 'no-store' });
+                    const histResp = await apiFetch(`/api/conversations/${targetConvId}/history`, { cache: 'no-store' });
                     if (histResp.ok) {
                       const hist = await histResp.json();
                       setDaemonOpen(Boolean(hist.daemon_open));
@@ -2049,7 +2147,8 @@
               } else {
                 consecutiveNetErrs++;
               }
-            } catch {
+            } catch (err) {
+              if (err && err.isAuthExpired) return false;
               consecutiveNetErrs++;
             }
             if (consecutiveNetErrs >= 30) return false;
@@ -2064,7 +2163,7 @@
       async function syncLiveStateOnResume(opts = {}) {
         if (document.visibilityState !== 'visible') return;
         try {
-          const resp = await fetch('/api/health', { cache: 'no-store' });
+          const resp = await apiFetch('/api/health', { cache: 'no-store' });
           if (!resp.ok) return;
           const health = await resp.json();
           checkFrontendVersion(health.frontend_version);
@@ -2099,7 +2198,7 @@
           }
 
           if (!opts.skipHistoryCheck && state.convId && state.lastMsgTimeMs > 0) {
-            const histResp = await fetch(`/api/conversations/${state.convId}/history`, { cache: 'no-store' });
+            const histResp = await apiFetch(`/api/conversations/${state.convId}/history`, { cache: 'no-store' });
             if (!histResp.ok) return;
             const hist = await histResp.json();
             setDaemonOpen(Boolean(hist.daemon_open));
@@ -2137,7 +2236,7 @@
         }, 5000);
 
         try {
-          const resp = await fetch('/api/chat', {
+          const resp = await apiFetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -2250,7 +2349,11 @@
             }
           }
         } catch (err) {
-          if (err.name === 'AbortError' && !state.streamTimedOut) {
+          if (err && err.isAuthExpired) {
+            replyDiv.className = 'msg error';
+            setMsgContent(replyDiv, 'error', err.message);
+            setMode('idle', 'WYMAGANE LOGOWANIE');
+          } else if (err.name === 'AbortError' && !state.streamTimedOut) {
             setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
             setMode('idle', 'PRZERWANO');
           } else if (err.httpStatus === 409 && err.code === 'DAEMON_CONFLICT') {
@@ -2292,7 +2395,7 @@
         el.messages.innerHTML = '';
         appendMsg('assistant', 'Ładuję historię...', { hideCopy: true });
         try {
-          const resp = await fetch(`/api/conversations/${convId}/history`, { cache: 'no-store' });
+          const resp = await apiFetch(`/api/conversations/${convId}/history`, { cache: 'no-store' });
           const data = await resp.json();
           setDaemonOpen(Boolean(data.daemon_open));
           el.messages.innerHTML = '';
@@ -2330,7 +2433,7 @@
 
         let models = FALLBACK_MODELS;
         try {
-          const resp = await fetch('/api/models' + (forceRefresh ? '?refresh=1' : ''));
+          const resp = await apiFetch('/api/models' + (forceRefresh ? '?refresh=1' : ''));
           if (resp.ok) {
             const data = await resp.json();
             if (Array.isArray(data.models) && data.models.length) {
@@ -2406,7 +2509,7 @@
         reloadBtn.onclick = () => reloadFrontend();
 
         try {
-          const resp = await fetch('/api/conversations');
+          const resp = await apiFetch('/api/conversations');
           const data = await resp.json();
           el.convList.innerHTML = '';
           el.convList.appendChild(newBtn);
@@ -2523,6 +2626,7 @@
         el.convModal.classList.remove('open');
         maybeAutoReload();
       });
+      el.authReloginBtn.addEventListener('click', () => triggerReauth(true));
       el.syncBannerBtn.addEventListener('click', () => syncDaemon(el.syncBannerBtn));
       el.updateReloadBtn.addEventListener('click', reloadFrontend);
 
