@@ -1851,6 +1851,35 @@
         el.inlineSendBtn.disabled = !inp.value.trim();
       }
 
+      function focusInlineInput(opts = {}) {
+        const scrollBottom = Boolean(opts.scrollBottom);
+        if (state.voiceMode || state.mode !== 'idle') return;
+        if (document.visibilityState !== 'visible' || isAnyModalOpen()) return;
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        const inp = el.inlineInput;
+        if (!inp || el.inlineComposer.classList.contains('hidden')) return;
+        const doFocus = () => {
+          if (state.voiceMode || state.mode !== 'idle' || isAnyModalOpen()) return;
+          if (el.inlineComposer.classList.contains('hidden')) return;
+          if (document.activeElement !== inp) {
+            try {
+              inp.focus({ preventScroll: true });
+            } catch {
+              inp.focus();
+            }
+            const len = inp.value.length;
+            try { inp.setSelectionRange(len, len); } catch {}
+          }
+          if (scrollBottom) {
+            el.messages.scrollTop = el.messages.scrollHeight;
+          }
+        };
+        doFocus();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(doFocus);
+        }
+      }
+
       function syncSwitchRow(btn, checked, muted = false) {
         btn.classList.toggle('on', checked);
         btn.classList.toggle('muted', muted);
@@ -1931,7 +1960,10 @@
           el.leftBtn.innerHTML = ICONS.replay + '<span>POWTÓRZ</span>';
           el.leftBtn.classList.remove('danger');
           el.liveHeard.classList.remove('show');
-          if (isTextIdle) resizeInlineInput();
+          if (isTextIdle) {
+            resizeInlineInput();
+            if (prevMode === 'working') focusInlineInput({ scrollBottom: true });
+          }
           maybeAutoReload();
         } else if (mode === 'listening') {
           el.statusText.textContent = statusOverride || 'SŁUCHAM...';
@@ -2553,6 +2585,7 @@
         state.lastSpoken = spoken;
         if (!state.voiceMode) {
           setMode('idle');
+          focusInlineInput({ scrollBottom: true });
           return;
         }
         if (state.tts) {
@@ -2964,6 +2997,7 @@
         syncToggles();
         el.convModal.classList.remove('open');
         loadHistory('');
+        if (!state.voiceMode && state.mode === 'idle') focusInlineInput();
       }
 
       async function openConversations() {
@@ -3123,6 +3157,7 @@
         }
         syncToggles();
         setMode(state.mode === 'working' ? 'working' : 'idle');
+        if (!state.voiceMode && state.mode === 'idle') focusInlineInput();
       }
 
       function sendInlineText() {
