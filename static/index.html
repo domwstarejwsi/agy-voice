@@ -174,47 +174,132 @@
       flex: 1;
     }
 
-    /* M3 COMPACT FILTER CHIPS (Single Row) */
+    /* M3 COMPACT 2-CONTROL ROW (Voice Mode Split Pill + Short Toggle Pill) */
     .toggles {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .pill {
-      min-height: 48px;
-      padding: 5px 4px;
+    .voice-group {
+      display: flex;
+      align-items: stretch;
+      min-height: 52px;
       border-radius: 16px;
       border: 1px solid var(--md-sys-color-outline-variant);
       background: var(--md-sys-color-surface-container-low);
       color: var(--md-sys-color-on-surface-variant);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+      overflow: hidden;
+      transition: background 0.18s var(--md-ease), color 0.18s var(--md-ease), border-color 0.18s var(--md-ease);
+    }
+
+    .voice-group.on {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .voice-main-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 6px 8px 6px 12px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s var(--md-ease), transform 0.1s var(--md-ease);
+    }
+
+    .voice-main-btn:active {
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(0.98);
+    }
+
+    .voice-opts-btn {
+      width: 44px;
+      flex-shrink: 0;
+      border: none;
+      border-left: 1px solid var(--md-sys-color-outline-variant);
+      background: transparent;
+      color: inherit;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      letter-spacing: 0.3px;
-      line-height: 1.1;
+      cursor: pointer;
+      transition: background 0.14s var(--md-ease), transform 0.1s var(--md-ease);
+    }
+
+    .voice-group.on .voice-opts-btn {
+      border-left-color: rgba(211, 227, 253, 0.22);
+    }
+
+    .voice-opts-btn:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .pill {
+      min-height: 52px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface-variant);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
       transition: background 0.18s var(--md-ease), color 0.18s var(--md-ease), border-color 0.18s var(--md-ease), transform 0.1s var(--md-ease);
     }
 
-    .pill .ico {
+    .pill .ico,
+    .voice-main-btn .ico,
+    .voice-opts-btn .ico {
       width: 20px;
       height: 20px;
     }
 
     .pill:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .pill.on {
       background: var(--md-sys-color-secondary-container);
       border-color: transparent;
       color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .pill-text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .pill-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.82;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* M3 CONVERSATION CARD (Tonal Elevation) */
@@ -739,6 +824,100 @@
       color: var(--md-sys-color-on-speak-container);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
+    .main-btn.compact {
+      min-height: 54px;
+      border-radius: 27px;
+      flex-direction: row;
+      gap: 10px;
+      font-size: 18px;
+      padding: 8px 18px;
+    }
+
+    .main-btn.compact .icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .main-btn.compact .sub {
+      display: none;
+    }
+
+    .inline-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .inline-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 50px;
+      max-height: 132px;
+      padding: 13px 16px;
+      border-radius: 25px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      resize: none;
+      overflow-y: auto;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.16s var(--md-ease), background 0.16s var(--md-ease);
+    }
+
+    .inline-input:focus {
+      border-color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    .inline-input::placeholder {
+      color: var(--md-sys-color-outline);
+    }
+
+    .inline-send-btn {
+      min-height: 50px;
+      padding: 0 18px;
+      border-radius: 25px;
+      border: none;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.16s var(--md-ease), transform 0.1s var(--md-ease), background 0.16s var(--md-ease);
+    }
+
+    .inline-send-btn .ico {
+      width: 20px;
+      height: 20px;
+    }
+
+    .inline-send-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .inline-send-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      box-shadow: none;
+    }
+
     .sub-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -947,6 +1126,142 @@
     .send-text-btn:active {
       opacity: 0.9;
     }
+
+    /* M3 VOICE OPTIONS SHEET */
+    .sheet-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px 12px max(14px, env(safe-area-inset-bottom)) 12px;
+    }
+
+    .sheet-modal.open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--md-shape-xl);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .sheet-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--md-sys-color-primary);
+      padding: 4px 4px 0 4px;
+    }
+
+    .sheet-hint {
+      font-size: 13px;
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 4px;
+    }
+
+    .switch-row {
+      width: 100%;
+      min-height: 62px;
+      padding: 12px 14px;
+      border-radius: var(--md-shape-lg);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.16s var(--md-ease), border-color 0.16s var(--md-ease), opacity 0.16s var(--md-ease);
+    }
+
+    .switch-row.on {
+      background: var(--md-sys-color-secondary-container);
+      border-color: rgba(168, 199, 250, 0.35);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .switch-row.muted {
+      opacity: 0.62;
+    }
+
+    .switch-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .switch-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .switch-row-title {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .switch-row-desc {
+      font-size: 13px;
+      opacity: 0.82;
+      line-height: 1.3;
+    }
+
+    .m3-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 9999px;
+      background: var(--md-sys-color-surface-container-highest);
+      border: 2px solid var(--md-sys-color-outline);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s var(--md-ease), border-color 0.18s var(--md-ease);
+    }
+
+    .m3-switch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--md-sys-color-outline);
+      transform: translateY(-50%);
+      transition: transform 0.18s var(--md-ease), background 0.18s var(--md-ease), width 0.18s var(--md-ease), height 0.18s var(--md-ease);
+    }
+
+    .switch-row.on .m3-switch {
+      background: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+    }
+
+    .switch-row.on .m3-switch::after {
+      width: 20px;
+      height: 20px;
+      background: var(--md-sys-color-on-primary);
+      transform: translate(18px, -50%);
+    }
   </style>
 </head>
 <body>
@@ -965,21 +1280,24 @@
     </div>
 
     <div class="toggles">
-      <button id="toggleTts" class="pill on" type="button">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
-        <span>CZYTAJ</span>
-      </button>
-      <button id="toggleShort" class="pill on" type="button">
+      <div id="voiceControlGroup" class="voice-group on">
+        <button id="toggleVoiceMode" class="voice-main-btn" type="button" aria-pressed="true">
+          <span id="voiceModeIcon" class="ico" style="display:flex;align-items:center;justify-content:center;"></span>
+          <span class="pill-text">
+            <span class="pill-title">TRYB GŁOSOWY</span>
+            <span id="voiceSummary" class="pill-sub">Czytaj • Auto</span>
+          </span>
+        </button>
+        <button id="voiceOptionsBtn" class="voice-opts-btn" type="button" aria-label="Opcje trybu głosowego" title="Opcje trybu głosowego">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z"/></svg>
+        </button>
+      </div>
+      <button id="toggleShort" class="pill on" type="button" aria-pressed="true">
         <svg class="ico" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99ZM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16Zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5ZM5 11l1.5-4.5h11L19 11H5Z"/></svg>
-        <span>KRÓTKO</span>
-      </button>
-      <button id="toggleAuto" class="pill on" type="button">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8H7Z"/></svg>
-        <span>AUTO</span>
-      </button>
-      <button id="toggleAutoListen" class="pill" type="button">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
-        <span>ROZMOWA</span>
+        <span class="pill-text">
+          <span class="pill-title">KRÓTKO</span>
+          <span id="shortSummary" class="pill-sub">Zwięzłe</span>
+        </span>
       </button>
     </div>
 
@@ -1030,13 +1348,79 @@
         <span id="mainLabel">MÓW</span>
         <span id="mainSub" class="sub">Dotknij aby mówić</span>
       </button>
-      <div class="sub-row">
+      <div id="inlineComposer" class="inline-composer hidden">
+        <textarea id="inlineInput" class="inline-input" rows="1" enterkeyhint="send" placeholder="Wpisz wiadomość..."></textarea>
+        <button id="inlineSendBtn" class="inline-send-btn" type="button" disabled aria-label="Wyślij wiadomość">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg>
+          <span>WYŚLIJ</span>
+        </button>
+      </div>
+      <div id="subRow" class="sub-row">
         <button id="leftBtn" class="sec-btn" type="button"></button>
         <button id="rightBtn" class="sec-btn" type="button">
           <svg class="ico" viewBox="0 0 24 24"><path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
           <span>TEKST</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- VOICE MODE OPTIONS SHEET -->
+  <div id="voiceModal" class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="sheet-panel">
+      <div class="modal-head">
+        <div id="voiceModalTitle" class="modal-title">Tryb głosowy</div>
+        <button id="closeVoice" class="close-btn" type="button" aria-label="Zamknij">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </div>
+
+      <button id="sheetVoiceMode" class="switch-row on" type="button" role="switch" aria-checked="true">
+        <span class="switch-row-left">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <span class="switch-row-text">
+            <span class="switch-row-title">Tryb głosowy</span>
+            <span class="switch-row-desc">Przycisk MÓW i sterowanie głosem (wyłączenie pokazuje pole tekstowe)</span>
+          </span>
+        </span>
+        <span class="m3-switch" aria-hidden="true"></span>
+      </button>
+
+      <div class="sheet-section-label">Opcje głosowe</div>
+      <div id="voiceDisabledHint" class="sheet-hint hidden">Tryb głosowy jest wyłączony — włącz powyżej, aby aktywować te opcje.</div>
+
+      <button id="toggleTts" class="switch-row on" type="button" role="switch" aria-checked="true">
+        <span class="switch-row-left">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+          <span class="switch-row-text">
+            <span class="switch-row-title">Czytaj</span>
+            <span class="switch-row-desc">Odczytuj odpowiedzi agenta na głos</span>
+          </span>
+        </span>
+        <span class="m3-switch" aria-hidden="true"></span>
+      </button>
+
+      <button id="toggleAutoListen" class="switch-row" type="button" role="switch" aria-checked="false">
+        <span class="switch-row-left">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          <span class="switch-row-text">
+            <span class="switch-row-title">Rozmowa</span>
+            <span class="switch-row-desc">Automatycznie włączaj mikrofon po odpowiedzi</span>
+          </span>
+        </span>
+        <span class="m3-switch" aria-hidden="true"></span>
+      </button>
+
+      <button id="toggleAuto" class="switch-row on" type="button" role="switch" aria-checked="true">
+        <span class="switch-row-left">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8H7Z"/></svg>
+          <span class="switch-row-text">
+            <span class="switch-row-title">Auto</span>
+            <span class="switch-row-desc">Wyślij nagranie automatycznie po 4 s ciszy</span>
+          </span>
+        </span>
+        <span class="m3-switch" aria-hidden="true"></span>
+      </button>
     </div>
   </div>
 
@@ -1081,6 +1465,7 @@
     (() => {
       const ICONS = {
         mic: '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>',
+        micOff: '<svg viewBox="0 0 24 24"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28Zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99ZM4.27 3 3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3Z"/></svg>',
         send: '<svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg>',
         stop: '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6V6Z"/></svg>',
         mute: '<svg viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/></svg>',
@@ -1108,6 +1493,7 @@
         authExpired: false,
         authRedirecting: false,
         reloadTimer: null,
+        voiceMode: localStorage.getItem('agy_voice_mode') !== '0',
         tts: localStorage.getItem('agy_tts') !== '0',
         shortMode: localStorage.getItem('agy_short') !== '0',
         autoSend: localStorage.getItem('agy_auto') !== '0',
@@ -1140,8 +1526,18 @@
         convBtn: document.getElementById('convBtn'),
         newConvBtn: document.getElementById('newConvBtn'),
         convTitle: document.getElementById('convTitle'),
-        toggleTts: document.getElementById('toggleTts'),
+        voiceControlGroup: document.getElementById('voiceControlGroup'),
+        toggleVoiceMode: document.getElementById('toggleVoiceMode'),
+        voiceModeIcon: document.getElementById('voiceModeIcon'),
+        voiceSummary: document.getElementById('voiceSummary'),
+        voiceOptionsBtn: document.getElementById('voiceOptionsBtn'),
         toggleShort: document.getElementById('toggleShort'),
+        shortSummary: document.getElementById('shortSummary'),
+        voiceModal: document.getElementById('voiceModal'),
+        closeVoice: document.getElementById('closeVoice'),
+        sheetVoiceMode: document.getElementById('sheetVoiceMode'),
+        voiceDisabledHint: document.getElementById('voiceDisabledHint'),
+        toggleTts: document.getElementById('toggleTts'),
         toggleAuto: document.getElementById('toggleAuto'),
         toggleAutoListen: document.getElementById('toggleAutoListen'),
         statusDot: document.getElementById('statusDot'),
@@ -1161,6 +1557,10 @@
         mainIcon: document.getElementById('mainIcon'),
         mainLabel: document.getElementById('mainLabel'),
         mainSub: document.getElementById('mainSub'),
+        inlineComposer: document.getElementById('inlineComposer'),
+        inlineInput: document.getElementById('inlineInput'),
+        inlineSendBtn: document.getElementById('inlineSendBtn'),
+        subRow: document.getElementById('subRow'),
         leftBtn: document.getElementById('leftBtn'),
         rightBtn: document.getElementById('rightBtn'),
         convModal: document.getElementById('convModal'),
@@ -1314,14 +1714,27 @@
         window.location.reload();
       }
 
+      function isAnyModalOpen() {
+        return (
+          el.convModal.classList.contains('open') ||
+          el.textModal.classList.contains('open') ||
+          el.modelModal.classList.contains('open') ||
+          el.voiceModal.classList.contains('open')
+        );
+      }
+
+      function hasUnsentInlineDraft() {
+        return Boolean(el.inlineInput && el.inlineInput.value.trim());
+      }
+
       function maybeAutoReload() {
         if (!state.updateAvailable || state.reloadTimer) return;
         if (state.mode !== 'idle' || state.syncing || state.autoListenTimer) return;
-        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
+        if (isAnyModalOpen() || hasUnsentInlineDraft()) return;
         if (window.getSelection && window.getSelection().toString().trim()) return;
         state.reloadTimer = setTimeout(() => {
           state.reloadTimer = null;
-          if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer && !(window.getSelection && window.getSelection().toString().trim())) {
+          if (state.updateAvailable && state.mode === 'idle' && !state.syncing && !state.autoListenTimer && !isAnyModalOpen() && !hasUnsentInlineDraft() && !(window.getSelection && window.getSelection().toString().trim())) {
             reloadFrontend();
           }
         }, 1200);
@@ -1410,13 +1823,65 @@
           .trim();
       }
 
+      function emptyPromptHint(isNew) {
+        if (state.voiceMode) {
+          return isNew ? 'Nowa rozmowa. Dotknij przycisk MÓW i mów.' : 'Brak historii w tej rozmowie. Dotknij MÓW.';
+        }
+        return isNew ? 'Nowa rozmowa. Wpisz wiadomość poniżej.' : 'Brak historii w tej rozmowie. Wpisz wiadomość poniżej.';
+      }
+
+      function updateEmptyPlaceholderText() {
+        if (el.messages.children.length !== 1) return;
+        const first = el.messages.firstElementChild;
+        if (first && first.dataset.emptyPlaceholder === '1') {
+          setMsgContent(first, 'assistant', emptyPromptHint(first.dataset.emptyIsNew === '1'), { hideCopy: true });
+        }
+      }
+
+      function resizeInlineInput() {
+        const inp = el.inlineInput;
+        if (!inp) return;
+        if (!inp.value) {
+          inp.style.height = '';
+        } else {
+          inp.style.height = 'auto';
+          const next = Math.min(Math.max(inp.scrollHeight, 50), 132);
+          inp.style.height = next + 'px';
+        }
+        el.inlineSendBtn.disabled = !inp.value.trim();
+      }
+
+      function syncSwitchRow(btn, checked, muted = false) {
+        btn.classList.toggle('on', checked);
+        btn.classList.toggle('muted', muted);
+        btn.setAttribute('aria-checked', checked ? 'true' : 'false');
+      }
+
       function syncToggles() {
-        el.toggleTts.classList.toggle('on', state.tts);
+        el.voiceControlGroup.classList.toggle('on', state.voiceMode);
+        el.toggleVoiceMode.setAttribute('aria-pressed', state.voiceMode ? 'true' : 'false');
+        el.voiceModeIcon.innerHTML = state.voiceMode ? ICONS.mic : ICONS.micOff;
+        const activeVoiceOpts = [];
+        if (state.tts) activeVoiceOpts.push('Czytaj');
+        if (state.autoListen) activeVoiceOpts.push('Rozmowa');
+        if (state.autoSend) activeVoiceOpts.push('Auto');
+        el.voiceSummary.textContent = state.voiceMode
+          ? (activeVoiceOpts.length ? activeVoiceOpts.join(' • ') : 'Tylko Mów')
+          : 'Wyłączony';
+
+        syncSwitchRow(el.sheetVoiceMode, state.voiceMode, false);
+        el.voiceDisabledHint.classList.toggle('hidden', state.voiceMode);
+        syncSwitchRow(el.toggleTts, state.tts, !state.voiceMode);
+        syncSwitchRow(el.toggleAutoListen, state.autoListen, !state.voiceMode);
+        syncSwitchRow(el.toggleAuto, state.autoSend, !state.voiceMode);
+
         el.toggleShort.classList.toggle('on', state.shortMode);
-        el.toggleAuto.classList.toggle('on', state.autoSend);
-        el.toggleAutoListen.classList.toggle('on', state.autoListen);
+        el.toggleShort.setAttribute('aria-pressed', state.shortMode ? 'true' : 'false');
+        el.shortSummary.textContent = state.shortMode ? 'Zwięzłe' : 'Pełne';
+
         el.convTitle.textContent = state.convTitle;
         el.modelLabel.textContent = compactModelLabel(state.modelLabel);
+        updateEmptyPlaceholderText();
       }
 
       function clearWorkTicker() {
@@ -1430,7 +1895,7 @@
         if (state.mode !== 'working' || !state.workStartTs) return;
         const sec = Math.max(0, Math.floor((Date.now() - state.workStartTs) / 1000));
         el.statusText.textContent = sec >= 2 ? `${state.workStatusBase} (${sec} s)` : state.workStatusBase;
-        if (state.tts && sec >= 30) {
+        if (state.voiceMode && state.tts && sec >= 30) {
           const bucket = Math.floor(sec / 30);
           if (bucket > state.lastChimeBucket) {
             state.lastChimeBucket = bucket;
@@ -1449,9 +1914,13 @@
       }
 
       function setMode(mode, statusOverride) {
+        const prevMode = state.mode;
         if (mode !== 'working') clearWorkTicker();
         state.mode = mode;
-        el.mainBtn.className = 'main-btn ' + mode;
+        const isTextIdle = !state.voiceMode && mode === 'idle';
+        el.mainBtn.className = 'main-btn ' + mode + (state.voiceMode ? '' : ' compact') + (isTextIdle ? ' hidden' : '');
+        el.inlineComposer.classList.toggle('hidden', !isTextIdle);
+        el.subRow.classList.toggle('hidden', !state.voiceMode);
         el.statusDot.className = 'status-dot ' + (mode === 'idle' ? '' : mode);
 
         if (mode === 'idle') {
@@ -1462,6 +1931,7 @@
           el.leftBtn.innerHTML = ICONS.replay + '<span>POWTÓRZ</span>';
           el.leftBtn.classList.remove('danger');
           el.liveHeard.classList.remove('show');
+          if (isTextIdle) resizeInlineInput();
           maybeAutoReload();
         } else if (mode === 'listening') {
           el.statusText.textContent = statusOverride || 'SŁUCHAM...';
@@ -1471,9 +1941,13 @@
           el.leftBtn.innerHTML = ICONS.close + '<span>ANULUJ</span>';
           el.leftBtn.classList.add('danger');
         } else if (mode === 'working') {
-          state.workStartTs = Date.now();
-          state.lastChimeBucket = 0;
-          state.workStatusBase = (statusOverride || 'PRACUJĘ...').toUpperCase();
+          if (prevMode !== 'working' || !state.workStartTs) {
+            state.workStartTs = Date.now();
+            state.lastChimeBucket = 0;
+          }
+          state.workStatusBase = statusOverride
+            ? statusOverride.toUpperCase()
+            : (prevMode === 'working' && state.workStatusBase ? state.workStatusBase : 'PRACUJĘ...');
           renderWorkStatus();
           clearWorkTicker();
           state.workTicker = setInterval(renderWorkStatus, 1000);
@@ -1814,8 +2288,8 @@
       }
 
       function triggerAutoListen() {
-        if (!state.autoListen || state.mode !== 'idle') return;
-        if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
+        if (!state.voiceMode || !state.autoListen || state.mode !== 'idle') return;
+        if (isAnyModalOpen()) return;
 
         clearAutoListenTimer();
         if (state.reloadTimer) {
@@ -1826,13 +2300,13 @@
         setMode('idle', 'ZARAZ SŁUCHAM...');
 
         const finishAndOpenMic = () => {
-          if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
+          if (gen !== state.speechGen || !state.voiceMode || !state.autoListen || state.mode !== 'idle') return;
           playListenCueChime();
           // Pause briefly so chime/TTS finishes and Bluetooth switches A2DP -> HFP cleanly
           state.autoListenTimer = setTimeout(() => {
             state.autoListenTimer = null;
-            if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
-            if (el.convModal.classList.contains('open') || el.textModal.classList.contains('open') || el.modelModal.classList.contains('open')) return;
+            if (gen !== state.speechGen || !state.voiceMode || !state.autoListen || state.mode !== 'idle') return;
+            if (isAnyModalOpen()) return;
             startListening({ fromAuto: true, skipBeep: true });
           }, 450);
         };
@@ -1840,7 +2314,7 @@
         if (state.tts && 'speechSynthesis' in window) {
           state.autoListenTimer = setTimeout(() => {
             state.autoListenTimer = null;
-            if (gen !== state.speechGen || !state.autoListen || state.mode !== 'idle') return;
+            if (gen !== state.speechGen || !state.voiceMode || !state.autoListen || state.mode !== 'idle') return;
             let done = false;
             const proceed = () => {
               if (done) return;
@@ -2075,15 +2549,12 @@
         return Number.isNaN(t) ? 0 : t;
       }
 
-      function deliverRecoveredReply(replyDiv, msg) {
-        const ts = parseMsgTimeMs(msg.time);
-        state.lastMsgTimeMs = Math.max(state.lastMsgTimeMs, ts || Date.now());
-        const finalText = msg.text || '(pusta odpowiedź)';
-        replyDiv.className = 'msg assistant';
-        setMsgContent(replyDiv, 'assistant', finalText);
-        el.messages.scrollTop = el.messages.scrollHeight;
-        const spoken = msg.spoken || finalText;
+      function handleReplyReady(spoken) {
         state.lastSpoken = spoken;
+        if (!state.voiceMode) {
+          setMode('idle');
+          return;
+        }
         if (state.tts) {
           beep(880, 90);
           speakText(spoken, () => {
@@ -2091,9 +2562,22 @@
           });
         } else {
           setMode('idle');
-          if (state.autoListen) triggerAutoListen();
-          else beep(880, 90);
+          if (state.autoListen) {
+            triggerAutoListen();
+          } else {
+            beep(880, 90);
+          }
         }
+      }
+
+      function deliverRecoveredReply(replyDiv, msg) {
+        const ts = parseMsgTimeMs(msg.time);
+        state.lastMsgTimeMs = Math.max(state.lastMsgTimeMs, ts || Date.now());
+        const finalText = msg.text || '(pusta odpowiedź)';
+        replyDiv.className = 'msg assistant';
+        setMsgContent(replyDiv, 'assistant', finalText);
+        el.messages.scrollTop = el.messages.scrollHeight;
+        handleReplyReady(msg.spoken || finalText);
       }
 
       async function tryRecoverFromHistory(convId, replyDiv, minEpochMs) {
@@ -2215,8 +2699,10 @@
       async function sendPrompt(prompt) {
         requestWakeLock();
         stopSpeaking();
-        beep(520, 70);
-        setTimeout(() => beep(680, 70), 90);
+        if (state.voiceMode) {
+          beep(520, 70);
+          setTimeout(() => beep(680, 70), 90);
+        }
 
         const sendStartMs = Date.now();
         appendMsg('user', prompt);
@@ -2313,21 +2799,7 @@
                   const finalText = data.response || replyText || '(pusta odpowiedź)';
                   setMsgContent(replyDiv, 'assistant', finalText);
                   el.messages.scrollTop = el.messages.scrollHeight;
-                  const spoken = data.spoken || finalText;
-                  state.lastSpoken = spoken;
-                  if (state.tts) {
-                    beep(880, 90);
-                    speakText(spoken, () => {
-                      if (state.autoListen) triggerAutoListen();
-                    });
-                  } else {
-                    setMode('idle');
-                    if (state.autoListen) {
-                      triggerAutoListen();
-                    } else {
-                      beep(880, 90);
-                    }
-                  }
+                  handleReplyReady(data.spoken || finalText);
                 } else if (curEvent === 'cancelled') {
                   finished = true;
                   setMsgContent(replyDiv, 'assistant', replyText || '(Przerwano)');
@@ -2389,7 +2861,9 @@
         if (!convId) {
           setDaemonOpen(false);
           el.messages.innerHTML = '';
-          appendMsg('assistant', 'Nowa rozmowa. Dotknij przycisk MÓW i mów.', { hideCopy: true });
+          const p = appendMsg('assistant', emptyPromptHint(true), { hideCopy: true });
+          p.dataset.emptyPlaceholder = '1';
+          p.dataset.emptyIsNew = '1';
           return;
         }
         el.messages.innerHTML = '';
@@ -2401,7 +2875,9 @@
           el.messages.innerHTML = '';
           const msgs = data.messages || [];
           if (!msgs.length) {
-            appendMsg('assistant', 'Brak historii w tej rozmowie. Dotknij MÓW.', { hideCopy: true });
+            const p = appendMsg('assistant', emptyPromptHint(false), { hideCopy: true });
+            p.dataset.emptyPlaceholder = '1';
+            p.dataset.emptyIsNew = '0';
             return;
           }
           for (const m of msgs) {
@@ -2637,6 +3113,58 @@
       el.syncBannerBtn.addEventListener('click', () => syncDaemon(el.syncBannerBtn));
       el.updateReloadBtn.addEventListener('click', reloadFrontend);
 
+      function setVoiceMode(enabled) {
+        state.voiceMode = Boolean(enabled);
+        localStorage.setItem('agy_voice_mode', state.voiceMode ? '1' : '0');
+        if (!state.voiceMode) {
+          clearAutoListenTimer();
+          if (state.mode === 'listening') stopListening(false);
+          stopSpeaking();
+        }
+        syncToggles();
+        setMode(state.mode === 'working' ? 'working' : 'idle');
+      }
+
+      function sendInlineText() {
+        const txt = el.inlineInput.value.trim();
+        if (!txt || state.mode === 'working') return;
+        el.inlineInput.value = '';
+        resizeInlineInput();
+        el.inlineInput.blur();
+        sendPrompt(txt);
+      }
+
+      el.toggleVoiceMode.addEventListener('click', () => setVoiceMode(!state.voiceMode));
+      el.sheetVoiceMode.addEventListener('click', () => setVoiceMode(!state.voiceMode));
+      el.voiceOptionsBtn.addEventListener('click', () => {
+        el.voiceModal.classList.add('open');
+      });
+      el.closeVoice.addEventListener('click', () => {
+        el.voiceModal.classList.remove('open');
+        maybeAutoReload();
+      });
+      el.voiceModal.addEventListener('click', (ev) => {
+        if (ev.target === el.voiceModal) {
+          el.voiceModal.classList.remove('open');
+          maybeAutoReload();
+        }
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && el.voiceModal.classList.contains('open')) {
+          el.voiceModal.classList.remove('open');
+          maybeAutoReload();
+        }
+      });
+
+      el.inlineInput.addEventListener('input', resizeInlineInput);
+      el.inlineInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+          ev.preventDefault();
+          sendInlineText();
+        }
+      });
+      el.inlineSendBtn.addEventListener('click', sendInlineText);
+
       el.toggleTts.addEventListener('click', () => {
         state.tts = !state.tts;
         localStorage.setItem('agy_tts', state.tts ? '1' : '0');
@@ -2653,6 +3181,7 @@
       el.toggleAuto.addEventListener('click', () => {
         state.autoSend = !state.autoSend;
         localStorage.setItem('agy_auto', state.autoSend ? '1' : '0');
+        if (!state.autoSend) clearSilenceTimer();
         syncToggles();
         if (state.mode === 'idle') setMode('idle');
       });
@@ -2673,7 +3202,7 @@
       syncToggles();
       setMode('idle');
       (async () => {
-        if (state.convId) await loadHistory(state.convId);
+        await loadHistory(state.convId || '');
         await syncLiveStateOnResume({ skipHistoryCheck: true });
       })();
       setTimeout(pollFrontendVersion, 2000);

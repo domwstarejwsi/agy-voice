@@ -5,16 +5,19 @@ A zero-dependency, voice-first Progressive Web App (PWA) designed for Android Ch
 ## Features
 
 * **Google Material 3 Dark UI**: High-contrast tonal dark surfaces designed for low glare during night driving, pill-shaped filter chips, inline SVG Material icons, selectable message text with one-tap copy buttons (per message and per code block), and a built-in zero-dependency XSS-safe Markdown renderer (headings, lists, code blocks, tables, links).
-* **One-Tap Driving Controls**: Giant primary action button (~29% viewport height) that switches M3 tonal container by state:
-  * Blue (`MÓW`) — idle / start listening
-  * Red (`WYŚLIJ`) — listening / send immediately
-  * Amber (`STOP`) — agent working / cancel run
-  * Emerald (`PRZERWIJ I MÓW`) — speaking reply / interrupt and talk
-* **Car-Mode Toggles** (persisted in `localStorage`):
-  * `CZYTAJ`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
-  * `KRÓTKO`: Prepends a concise Polish voice-mode prompt instruction.
-  * `AUTO`: Auto-sends recognized speech after 4 s of silence (preserving transcript across Android Chrome recognition restarts).
-  * `ROZMOWA`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
+* **One-Tap Driving & Text Controls**:
+  * When **Voice Mode** (`TRYB GŁOSOWY`) is enabled: giant primary action button that switches M3 tonal container by state:
+    * Blue (`MÓW`) — idle / start listening
+    * Red (`WYŚLIJ`) — listening / send immediately
+    * Amber (`STOP`) — agent working / cancel run
+    * Emerald (`PRZERWIJ I MÓW`) — speaking reply / interrupt and talk
+  * When **Voice Mode** is disabled: the `MÓW` button is replaced on the main screen by a compact auto-growing text input with a side-by-side `WYŚLIJ` button (switching to a compact `STOP` bar while an agent run is active).
+* **Two-Button Mode Controls** (persisted in `localStorage`):
+  * `TRYB GŁOSOWY` (split pill: one-tap toggle + options sheet): groups all voice-control settings under one control:
+    * `Czytaj`: Reads answers aloud via `speechSynthesis` (`pl-PL`, chunked at 210 characters for Android Chrome reliability, markdown/code stripped).
+    * `Rozmowa`: Hands-free follow-up listening after each response completes (with Bluetooth A2DP→HFP settle delay, audio cues, and a 10 s no-speech timeout that cleanly closes the mic even in noisy car cabins).
+    * `Auto`: Auto-sends recognized speech after 4 s of silence (preserving transcript across Android Chrome recognition restarts).
+  * `KRÓTKO`: Second primary toggle next to Voice Mode; appends a concise Polish voice-mode prompt instruction when enabled (`Zwięzłe` vs `Pełne`).
 * **Screen Wake Lock & Audio Cues**: Keeps the phone screen awake while visible and plays subtle `AudioContext` tones over car Bluetooth.
 * **Model Switcher**: Compact model pill in the status bar opens a full-screen picker backed by `GET /api/models` (cached 1 h from `agy models` with background startup warmup) and persists the chosen model in `localStorage`.
 * **Automatic Frontend Reload**: Server exposes a live `frontend_version` token (`index.html` mtime + size) in `/api/health` and SSE `done` events. When a new UI version is deployed, the PWA shows an `ODŚWIEŻ` banner and automatically reloads once idle (never interrupting active listening, streaming, or TTS playback).
