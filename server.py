@@ -34,7 +34,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_TOKEN = os.environ.get("AGY_VOICE_TOKEN", "").strip()
 DEFAULT_MODEL = os.environ.get("AGY_VOICE_DEFAULT_MODEL", "").strip() or None
 
-VOICE_PREFIX = (
+VOICE_INSTRUCTION = (
     "[Tryb głosowy w samochodzie: odpowiadaj maksymalnie zwięźle i naturalnie po polsku, "
     "w formie do odczytania na głos. Podawaj od razu sedno, konkretny wniosek lub wynik "
     "działania — bez wstępów, bez tła, bez powtarzania pytania i bez długich wyliczanek. "
@@ -42,8 +42,9 @@ VOICE_PREFIX = (
     "Nie używaj asynchronicznych timerów ani narzędzia schedule w trybie głosowym — jeśli "
     "trzeba chwilę poczekać, zakończ odpowiedź i zaproponuj sprawdzenie później. "
     "Pomiń bloki kodu, tabele i pełne ścieżki plików, chyba że wyraźnie o nie poproszę; "
-    "szczegóły zostaw na wypadek dopytania.]\n\n"
+    "szczegóły zostaw na wypadek dopytania.]"
 )
+_VOICE_BLOCK_RE = re.compile(r"\[Tryb głosowy w samochodzie:[^\]]*\]")
 
 _run_lock = threading.Lock()
 _active_proc: subprocess.Popen[str] | None = None
@@ -294,6 +295,41 @@ def clean_for_speech(text: str) -> str:
     return s.strip()
 
 
+def _strip_voice_instruction(text: str) -> str:
+    """Remove injected voice-mode instruction block (prefix or suffix)."""
+    return _VOICE_BLOCK_RE.sub("", text).strip()
+
+
+def _fallback_title_from_transcript(conv_id: str, max_len: int = 60) -> str | None:
+    """Extract first real user prompt from transcript.jsonl when title is a voice preprompt."""
+    path = BRAIN_DIR / conv_id / ".system_generated" / "logs" / "transcript.jsonl"
+    if not path.is_file():
+        return None
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if entry.get("type") != "USER_INPUT":
+                    continue
+                content = entry.get("content") or ""
+                if not isinstance(content, str) or not content.strip():
+                    continue
+                m = _USER_REQ_RE.search(content)
+                clean = _strip_voice_instruction(m.group(1) if m else content)
+                clean = re.sub(r"\s+", " ", clean).strip()
+                if clean:
+                    return clean if len(clean) <= max_len else clean[: max_len - 1].rstrip() + "…"
+    except OSError:
+        return None
+    return None
+
+
 def list_conversations(limit: int = 25) -> list[dict[str, Any]]:
     """Run `agy conversations list --limit 0` and return newest first."""
     try:
@@ -315,6 +351,8 @@ def list_conversations(limit: int = 25) -> list[dict[str, Any]]:
             continue
         cid, size, modified, status, title = m.groups()
         title = title.strip() or "(bez tytułu)"
+        if title.startswith("[Tryb głosowy"):
+            title = _fallback_title_from_transcript(cid) or title
         items.append(
             {
                 "id": cid,
@@ -353,11 +391,7 @@ def read_history(conv_id: str, max_messages: int = 20) -> list[dict[str, Any]]:
                     continue
                 if etype == "USER_INPUT":
                     m = _USER_REQ_RE.search(content)
-                    clean = m.group(1).strip() if m else content.strip()
-                    if clean.startswith("[Tryb głosowy w samochodzie:"):
-                        parts = clean.split("]\n\n", 1)
-                        if len(parts) == 2:
-                            clean = parts[1].strip()
+                    clean = _strip_voice_instruction(m.group(1) if m else content)
                     messages.append(
                         {
                             "role": "user",
@@ -627,7 +661,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
                 return
 
-        final_prompt = f"{VOICE_PREFIX}{prompt}" if voice_short else prompt
+        final_prompt = f"{prompt}\n\n{VOICE_INSTRUCTION}" if voice_short else prompt
 
         cmd = [
             AGY_BIN,
