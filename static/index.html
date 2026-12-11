@@ -2419,6 +2419,8 @@
       }
 
       const FALLBACK_MODELS = [
+        { id: 'gemini-4-hydrogen-low', label: 'Gemini 4 Hydrogen (Low)' },
+        { id: 'gemini-4-hydrogen-medium', label: 'Gemini 4 Hydrogen (Medium)' },
         { id: 'gemini-4-neon-low', label: 'Gemini 4 Neon (Low)' },
         { id: 'gemini-4-neon-medium', label: 'Gemini 4 Neon (Medium)' },
         { id: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)' },
@@ -2432,12 +2434,16 @@
         el.modelModal.classList.add('open');
 
         let models = FALLBACK_MODELS;
+        let defaultModel = '';
         try {
           const resp = await apiFetch('/api/models' + (forceRefresh ? '?refresh=1' : ''));
           if (resp.ok) {
             const data = await resp.json();
             if (Array.isArray(data.models) && data.models.length) {
               models = data.models;
+            }
+            if (typeof data.default_model === 'string') {
+              defaultModel = data.default_model;
             }
           }
         } catch {}
@@ -2450,13 +2456,14 @@
         refreshBtn.onclick = () => openModels(true);
         el.modelList.appendChild(refreshBtn);
 
-        const allOptions = [{ id: '', label: 'Domyślny (ustawienie CLI)' }, ...models];
+        const defaultMeta = defaultModel ? `domyślny serwera: ${defaultModel}` : 'bez flagi --model';
+        const allOptions = [{ id: '', label: 'Domyślny' }, ...models];
         for (const m of allOptions) {
           const btn = document.createElement('button');
           btn.className = 'conv-item' + (m.id === state.modelId ? ' active' : '');
           btn.innerHTML = `<div class="conv-item-title"></div><div class="conv-item-meta"></div>`;
           btn.querySelector('.conv-item-title').textContent = m.label;
-          btn.querySelector('.conv-item-meta').textContent = m.id || 'bez flagi --model';
+          btn.querySelector('.conv-item-meta').textContent = m.id || defaultMeta;
           btn.onclick = () => {
             state.modelId = m.id;
             state.modelLabel = m.id ? m.label : 'Domyślny';

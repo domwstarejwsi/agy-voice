@@ -32,6 +32,7 @@ DAEMON_BUSY_WINDOW_SEC = float(os.environ.get("AGY_DAEMON_BUSY_WINDOW_SEC", "20"
 SSE_HEARTBEAT_SEC = float(os.environ.get("AGY_SSE_HEARTBEAT_SEC", "10"))
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_TOKEN = os.environ.get("AGY_VOICE_TOKEN", "").strip()
+DEFAULT_MODEL = os.environ.get("AGY_VOICE_DEFAULT_MODEL", "").strip() or None
 
 VOICE_PREFIX = (
     "[Tryb głosowy w samochodzie: odpowiadaj maksymalnie zwięźle i naturalnie po polsku, "
@@ -536,7 +537,7 @@ class Handler(BaseHTTPRequestHandler):
             qs = parse_qs(parsed.query)
             refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
             models, cached = list_models(force_refresh=refresh)
-            self._send_json({"models": models, "cached": cached})
+            self._send_json({"models": models, "cached": cached, "default_model": DEFAULT_MODEL})
             return
 
         if path == "/api/conversations":
@@ -606,7 +607,7 @@ class Handler(BaseHTTPRequestHandler):
 
         conv_id = (payload.get("conversation_id") or "").strip() or None
         voice_short = bool(payload.get("voice_short", True))
-        model = (payload.get("model") or "").strip() or None
+        model = (payload.get("model") or "").strip() or DEFAULT_MODEL
         force_shared = bool(payload.get("force_shared", False))
 
         if conv_id and not force_shared:
