@@ -42,12 +42,7 @@ VOICE_INSTRUCTION = (
     "Nie używaj asynchronicznych timerów ani narzędzia schedule w trybie głosowym — jeśli "
     "trzeba chwilę poczekać, zakończ odpowiedź i zaproponuj sprawdzenie później. "
     "Pomiń bloki kodu, tabele i pełne ścieżki plików, chyba że wyraźnie o nie poproszę; "
-    "szczegóły zostaw na wypadek dopytania. "
-    "OBOWIĄZKOWA DELEGACJA DEV: Jeśli zadanie wymaga pisania lub edycji kodu, konfiguracji YAML, "
-    "skryptów, usług systemd, refaktoryzacji albo złożonego debugowania — NIE edytuj plików "
-    "samodzielnie i NIE analizuj kodu przed delegacją; jako PIERWSZE narzędzie wywołaj "
-    "invoke_subagent(TypeName='self', Model='pro', Workspace='inherit', Role='Senior Developer') "
-    "bez tego bloku instrukcji głosowej, poczekaj na wynik i podaj krótkie podsumowanie.]"
+    "szczegóły zostaw na wypadek dopytania.]"
 )
 _VOICE_BLOCK_RE = re.compile(r"\[Tryb głosowy w samochodzie:[^\]]*\]")
 
