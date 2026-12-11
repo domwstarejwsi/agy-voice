@@ -12,6 +12,7 @@ import signal
 import subprocess
 import threading
 import time
+import uuid
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -33,6 +34,7 @@ SSE_HEARTBEAT_SEC = float(os.environ.get("AGY_SSE_HEARTBEAT_SEC", "10"))
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 AUTH_TOKEN = os.environ.get("AGY_VOICE_TOKEN", "").strip()
 DEFAULT_MODEL = os.environ.get("AGY_VOICE_DEFAULT_MODEL", "").strip() or None
+MAX_CONCURRENT_RUNS = max(1, int(os.environ.get("AGY_VOICE_MAX_CONCURRENT", "2")))
 
 VOICE_INSTRUCTION = (
     "[Tryb głosowy w samochodzie: odpowiadaj maksymalnie zwięźle i naturalnie po polsku, "
@@ -47,8 +49,20 @@ VOICE_INSTRUCTION = (
 _VOICE_BLOCK_RE = re.compile(r"\[Tryb głosowy w samochodzie:[^\]]*\]")
 
 _run_lock = threading.Lock()
-_active_proc: subprocess.Popen[str] | None = None
-_active_conv_id: str | None = None
+# Map run_id -> {"proc": Popen | None, "conv_id": str | None, "slot": str}
+_active_runs: dict[str, dict[str, Any]] = {}
+
+
+def _prune_active_runs_locked() -> list[dict[str, Any]]:
+    """Remove finished runs from _active_runs (caller must hold _run_lock)."""
+    stale = [
+        rid
+        for rid, info in _active_runs.items()
+        if info["proc"] is not None and info["proc"].poll() is not None
+    ]
+    for rid in stale:
+        _active_runs.pop(rid, None)
+    return list(_active_runs.values())
 
 _CONV_LINE_RE = re.compile(
     r"^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+"
@@ -231,7 +245,7 @@ def restart_remote_daemon() -> tuple[HTTPStatus, dict[str, Any]]:
     """Restart antigravity-cli-daemon.service when idle so Web/Mobile reloads SQLite from disk."""
     with _sync_lock:
         with _run_lock:
-            if _active_proc is not None and _active_proc.poll() is None:
+            if _prune_active_runs_locked():
                 return HTTPStatus.CONFLICT, {
                     "ok": False,
                     "error": "Aplikacja głosowa przetwarza teraz zapytanie. Spróbuj po zakończeniu.",
@@ -414,12 +428,8 @@ def read_history(conv_id: str, max_messages: int = 20) -> list[dict[str, Any]]:
     return messages[-max_messages:]
 
 
-def cancel_active_run() -> bool:
-    """Terminate active agy subprocess if running."""
-    global _active_proc
-    with _run_lock:
-        proc = _active_proc
-    if proc is None or proc.poll() is not None:
+def _terminate_proc(proc: subprocess.Popen[str]) -> bool:
+    if proc.poll() is not None:
         return False
     try:
         os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
@@ -431,6 +441,24 @@ def cancel_active_run() -> bool:
         except Exception:
             return False
     return True
+
+
+def cancel_active_run(conv_id: str | None = None, cancel_all: bool = False) -> bool:
+    """Terminate matching active agy subprocess(es)."""
+    with _run_lock:
+        live = _prune_active_runs_locked()
+        if cancel_all:
+            targets = [r["proc"] for r in live if r["proc"] is not None]
+        elif conv_id:
+            targets = [r["proc"] for r in live if r["conv_id"] == conv_id and r["proc"] is not None]
+        else:
+            pwa_targets = [r["proc"] for r in live if r["slot"] == "pwa" and r["proc"] is not None]
+            targets = pwa_targets or [r["proc"] for r in live if r["proc"] is not None]
+    cancelled = False
+    for proc in targets:
+        if _terminate_proc(proc):
+            cancelled = True
+    return cancelled
 
 
 def get_frontend_version() -> str:
@@ -553,14 +581,23 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/health":
             with _run_lock:
-                running = _active_proc is not None and _active_proc.poll() is None
-                cid = _active_conv_id
+                live = _prune_active_runs_locked()
+                pwa_live = [r for r in live if r["slot"] == "pwa"]
+                primary = pwa_live[0] if pwa_live else (live[0] if live else None)
+                running = primary is not None
+                cid = primary["conv_id"] if primary is not None else None
+                active_summary = [
+                    {"conversation_id": r["conv_id"], "slot": r["slot"]}
+                    for r in live
+                ]
             self._send_json(
                 {
                     "ok": True,
                     "cwd": WORKDIR,
                     "active_run": running,
                     "active_conversation_id": cid,
+                    "active_runs": active_summary,
+                    "max_concurrent_runs": MAX_CONCURRENT_RUNS,
                     "frontend_version": get_frontend_version(),
                     "daemon": get_daemon_state(),
                 }
@@ -608,7 +645,15 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/cancel":
-            cancelled = cancel_active_run()
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length) if length > 0 else b"{}"
+            try:
+                cancel_payload = json.loads(raw.decode("utf-8")) if raw.strip() else {}
+            except json.JSONDecodeError:
+                cancel_payload = {}
+            target_cid = (cancel_payload.get("conversation_id") or "").strip() or None
+            cancel_all = bool(cancel_payload.get("all", False))
+            cancelled = cancel_active_run(conv_id=target_cid, cancel_all=cancel_all)
             self._send_json({"cancelled": cancelled})
             return
 
@@ -624,8 +669,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def _handle_chat(self) -> None:
-        global _active_proc, _active_conv_id
-
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length) if length > 0 else b"{}"
         try:
@@ -643,6 +686,9 @@ class Handler(BaseHTTPRequestHandler):
         voice_short = bool(payload.get("voice_short", True))
         model = (payload.get("model") or "").strip() or DEFAULT_MODEL
         force_shared = bool(payload.get("force_shared", False))
+        slot = (payload.get("source") or "").strip().lower() or (
+            "assist" if "Home Assistant Assist" in prompt else "pwa"
+        )
 
         if conv_id and not force_shared:
             dstate = get_daemon_state()
@@ -675,10 +721,27 @@ class Handler(BaseHTTPRequestHandler):
             cmd.extend(["--resume", conv_id])
         cmd.extend(["-p", final_prompt])
 
+        run_id = uuid.uuid4().hex
         with _run_lock:
-            if _active_proc is not None and _active_proc.poll() is None:
-                self._send_json({"error": "Agent jest zajęty innym zapytaniem."}, status=HTTPStatus.CONFLICT)
+            live = _prune_active_runs_locked()
+            if conv_id and any(r["conv_id"] == conv_id for r in live):
+                self._send_json(
+                    {"error": "Ten wątek jest już zajęty innym zapytaniem."},
+                    status=HTTPStatus.CONFLICT,
+                )
                 return
+            if len(live) >= MAX_CONCURRENT_RUNS:
+                self._send_json(
+                    {
+                        "error": (
+                            f"Osiągnięto limit równoległych zapytań ({MAX_CONCURRENT_RUNS}). "
+                            "Spróbuj za chwilę."
+                        )
+                    },
+                    status=HTTPStatus.CONFLICT,
+                )
+                return
+            _active_runs[run_id] = {"proc": None, "conv_id": conv_id, "slot": slot}
 
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -704,8 +767,9 @@ class Handler(BaseHTTPRequestHandler):
                 start_new_session=True,
             )
             with _run_lock:
-                _active_proc = proc
-                _active_conv_id = conv_id
+                if run_id in _active_runs:
+                    _active_runs[run_id]["proc"] = proc
+                    _active_runs[run_id]["conv_id"] = conv_id
 
             self._sse("status", {"text": "Łączę z agentem..."})
 
@@ -741,7 +805,8 @@ class Handler(BaseHTTPRequestHandler):
                 if ev_type == "init":
                     resolved_conv_id = ev.get("conversation_id") or resolved_conv_id
                     with _run_lock:
-                        _active_conv_id = resolved_conv_id
+                        if run_id in _active_runs:
+                            _active_runs[run_id]["conv_id"] = resolved_conv_id
                     init_obj = ev.get("init") or {}
                     self._sse(
                         "init",
@@ -816,10 +881,7 @@ class Handler(BaseHTTPRequestHandler):
                             pass
                     finally:
                         with _run_lock:
-                            global _active_proc, _active_conv_id
-                            if _active_proc is p:
-                                _active_proc = None
-                                _active_conv_id = None
+                            _active_runs.pop(run_id, None)
 
                 threading.Thread(target=_reap_proc, args=(proc,), daemon=True).start()
         except Exception as exc:
@@ -830,9 +892,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             if not detached_reaper:
                 with _run_lock:
-                    if _active_proc is proc:
-                        _active_proc = None
-                        _active_conv_id = None
+                    _active_runs.pop(run_id, None)
 
 
 def main() -> None:
@@ -845,7 +905,7 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
-        cancel_active_run()
+        cancel_active_run(cancel_all=True)
         server.server_close()
 
 
